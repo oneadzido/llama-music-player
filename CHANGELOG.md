@@ -4,6 +4,29 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.8.0] - Nov 29, 2026
+
+### Overview
+
+Version 1.8.0 updates the Android toolchain and API target to 37 and includes reliability corrections for service binding, library concurrency, folder permissions, and database migrations.
+
+### Fixed
+
+- Updated the Android build toolchain to Android Gradle Plugin 9.5.0 and Gradle 9.6.0, with `compileSdk` and `targetSdk` set to 37. Removed the obsolete API 35 unsupported-SDK suppression.
+- Corrected service-binding accounting in Music Player, Playlist, and Equalizer Activities. A temporary service-process disconnect no longer causes a second binding to be registered; teardown tracks the registered binding separately from the live binder connection.
+- Standardized nested library-lock acquisition to prevent opposing lock order during loose-song merging and library loading.
+- Made selected-folder scans use synchronized snapshots instead of iterating the mutable folder set during concurrent changes.
+- Aligned SAF folder-picker flags with persisted permissions and persist only read/write grants actually returned by the document provider. Folder Manager now checks its folder-mapping capacity before taking a persistent OS grant, preventing rejected folder additions from leaving untracked grants.
+- Updated Metadata Editor file-picker permission persistence to use the actual flags returned by the provider instead of assuming both read and write access.
+- Reviewed all five Activities individually. Folder Manager and Metadata Editor are explicitly covered alongside the three service-bound Activities; their existing listener, receiver, executor, and task-cleanup behavior is retained where no lifecycle defect was established.
+- Made database upgrade failures propagate so an incomplete schema migration is rolled back instead of being treated as successful.
+
+### Preserved
+
+- Existing playback, playlist, sorting, equalizer, album-art, metadata editing, folder selection, and localization implementations.
+- The metadata writer's temporary-copy, backup, verification, and restore-on-failure flow.
+- Existing database records and the API 23 minimum supported platform.
+
 ## [1.7.0] - Nov 27, 2026
 
 ### Overview
