@@ -1,5 +1,7 @@
 # Llama Music Player v1.8.0
 
+**Release date:** November 30, 2026
+
 ## Overview
 
 Version 1.8.0 updates the Android toolchain and API target to 37 and includes reliability corrections for service binding, library concurrency, folder permissions, and database migrations.
