@@ -1,23 +1,22 @@
-# Llama Music Player v1.8.0
+# Llama Music Player v1.8.1
 
-**Release date:** November 30, 2026
+**Release date:** December 2, 2026
 
 ## Overview
 
-Version 1.8.0 updates the Android toolchain and API target to 37 and includes reliability corrections for service binding, library concurrency, folder permissions, and database migrations.
+Version 1.8.1 makes the player layout adaptive without re-parenting views and makes Next/Previous sync instantly from the service instead of depending on activity recreation or on a broadcast surviving power management.
 
 ## Fixed
 
-- Android Gradle Plugin 9.5.0 and Gradle 9.6.0 are configured for API 37.
-- Service binding registration is tracked independently from connection state in Music Player, Playlist, and Equalizer Activities. The app no longer registers a duplicate binding merely because the service process disconnects temporarily.
-- Folder Manager SAF folder selection requests read/write/persistable access, passes the picker result flags through, and checks folder capacity before taking a persistent OS grant.
-- Metadata Editor SAF file selection persists only the read/write flags actually returned by the picker; its Activity receiver, executor, album-art task, and handler cleanup paths were reviewed and retained.
-- Library lock ordering and selected-folder snapshots are consistent during concurrent refresh and folder changes.
-- SAF permission persistence uses only the access flags granted by the document provider.
-- Failed database upgrades propagate and can roll back transactionally.
+- The ConstraintLayout chain is the layout for every window. Album-art sizing only sets the art cap (300dp full, 180dp shrunk) and hides the art below 400dp window height; the song-info layout no longer moves anything.
+- The runtime re-parenting that dropped views on rotation and split-screen is deleted: `setSongInfoDocked()` and the docking fields and constants are gone, and no view is ever re-parented.
+- Next/Previous dispatch starts the transition-resync watchdog, which re-asks the service for its state at 0/250/500ms and pulls the state directly on the last tick, stopping early when a newer-generation update commits. Teardown cancels the watchdog and clears the pending-update queue.
+- The Next/Previous debounce drops from 500ms to 250ms, and the pending-update slot becomes a FIFO queue, so a service commit can no longer overwrite a queued transport refresh.
+- The timer row hides, with its gap closing, when the seek-bar section cannot show it in full, and both return when space returns.
+- Method-level Javadoc coverage is complete across Music Player and ToastManager: every method now carries a Javadoc.
 
 ## Preserved
 
-- All five declared Activities were reviewed: Music Player, Playlist, Equalizer, Folder Manager, and Metadata Editor. The three service-bound Activities received binding-accounting changes; Folder Manager and Metadata Editor received independent SAF/lifecycle review and targeted permission handling.
 - Existing playback and transition architecture, playlist and sorting behavior, equalizer processing, metadata editing and its recovery path, folder-based library behavior, album art, and localization.
+- The 1.8.0 toolchain (Android Gradle Plugin 9.5.0, Gradle 9.6.0) and API 37 compile and target SDK.
 - Minimum supported Android version remains API 23.

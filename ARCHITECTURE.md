@@ -582,41 +582,44 @@ Screen rotation is a decision, taken in the manifest alone: every activity decla
 The activities that own size-dependent layout re-apply it from `onConfigurationChanged` — the equalizer split layout, the folder-manager layout, the player album-art size — keyed off the new window height, and every dialog window is `MATCH_PARENT`, so it re-measures with the window.
 That is what makes rotation safe for long locale labels: the row simply gets wider.
 
-Lifting the lock exposed one overlap: in a short landscape window the player's album art is gone, the weight-1 song-info group collapses to zero height, and its children spill over the seek bar, because the root does not clip children.
-`MusicPlayer.applySongInfoLayout` therefore docks the group beside the transport row when the art is hidden, the orientation is landscape, and the window is at least 600dp wide (`DOCK_MIN_WIDTH_DP`): the two views are re-parented into a horizontal row — group first, then the transport row — sharing the row with 0.5 weight each.
-The group keeps its normal padding and gravities, and the transport row keeps its four spacers, so it looks like its portrait version.
-The group starts 16dp from the left edge and the controls end 16dp from the right edge, so the gap between the two sits at the center.
-The docked row hugs its content and carries a 48dp bottom margin: the toast lane, reserved between the side-by-side row and the bottom buttons.
+The player layout is one vertical chain:
 
-The seek-bar section takes what is left — weight 1, its content centred — because the side-by-side row, the toast lane, the bottom buttons and the 16dp to the edge stay in place.
-Rotating back restores both views to their own rows, with their original indices and layout params.
-The toast lane is reserved in both orientations: 48dp in split view and in landscape, plus the bottom buttons row's 16dp top padding.
-In split view, the 48dp is the transport row's bottom padding; in landscape, it is the docked row's bottom margin, and the transport row's bottom padding stays zero so the lane is the margin, not padding.
-In portrait with the art visible, the lane is the layout's 64dp transport padding instead.
-The 16dp from the bottom buttons to the edge is the bottom buttons row's bottom padding and is never touched.
+topBar -> albumArtWrapper -> songInfoGroup -> seekBarSection
+       -> transportRow -> toastLaneAnchor -> bottomButtons
 
-The dock only applies in wide landscape.
-A short portrait window is too narrow for the two side by side, and so is a narrow landscape window: landscape split-screen, at about 400dp, would give the transport row about 200dp against the 288dp it needs and leave the title about 56dp after the group's 72dp + 72dp inner padding.
-Such a window falls back to the stacked portrait layout instead, group on its own row and transport on its own row, each at full width.
-In a short, undocked window the group and the seek-bar section share the space between the top bar and the transport row equally.
-That is the same evaluation in short portrait split-screen and in short, narrow landscape: `shareSpace` is `albumArtHidden && !dockSongInfo` in `MusicPlayer.applyAlbumArtSize`, passed to `applySongInfoLayout(albumArtHidden, dockSongInfo, shareSpace)`, the one writer for this layout.
-When `shareSpace` is true, `mSongInfoGroup` and `mSeekBarSection` each take 0dp height with weight 1, with a 12dp gap between them — `SONG_INFO_SEEK_BAR_GAP_DP` as the seek-bar section's top margin — and each keeps its content centred in its half: the group through its centred title/artist column, the seek-bar section through `Gravity.CENTER_VERTICAL`.
-The pair as a group fills the space between the top bar and the transport row, group on top and seek bar below it.
+Every view keeps its own row in every window.
+The chain keeps its shape; the flexible members absorb the remaining space, and caps hold the controls at a fixed, centred size on wide windows.
 
-In a full-size window the group takes the leftover space with weight 1 and the seek-bar section hugs its content below it: `WRAP_CONTENT` height, weight 0, top margin 0, gravity `mDefaultSeekBarSectionGravity`.
+The two flexible members are the album-art square and the seek-bar section, each 0dp with vertical weight 1.
+The album art is kept square by a 1:1 dimension ratio, capped at 300dp, with 16dp side margins and 12dp top and bottom margins.
+In a narrow window the side margins cap it first; in a short window the chain shrinks it.
+`MusicPlayer.applyAlbumArtSize` sets the art from the window height: 300dp at 600dp and above, 180dp between 400dp and 600dp, and `GONE` below 400dp.
+A `GONE` view leaves the chain, and the freed space goes to the seek-bar section, so the transport row, the toast lane, and the bottom buttons keep their positions.
+
+The song-info group is a `FrameLayout`, 0dp wide, `wrap_content` tall, capped at 480dp, with 16dp side margins and a 48dp minimum height.
+Home sits at the start and Favourite at the end, gravity-pinned; the text column is `match_parent` with 56dp side margins, so the buttons sit beside the title however long it is, and a long title ellipsizes inside the column.
+The group is never hidden, because it carries what is playing plus home and favourite.
+Hiding the group would leave controls for a song the user cannot identify, and would take home and favourite with it, since both live inside the group.
+
+The seek-bar section is 0dp by 0dp, minimum height 48dp, vertical weight 1, capped at 480dp, with 16dp side margins and its content centred vertically.
+The transport row is 0dp wide, `wrap_content` tall, capped at 360dp, holding five weight-1 buttons, each 48dp tall with 4dp side margins.
+At 320dp the row is 288dp wide and each button is about 49dp; at 480dp and above the cap holds each button at about 64dp.
+The top bar and the bottom buttons are packed and centred at their natural widths, and the bottom buttons carry a 16dp bottom margin.
+
+The toast lane is a fixed 48dp band in the chain, between the transport row and the bottom buttons.
+It is layout-only: transparent, empty, and click-through.
+`ToastManager` centres every toast on the lane's centre line.
+The activity reserves nothing for the lane with padding or margins, so a toast cannot move the transport row.
+When the lane is too short for the toast, the toast centres in the window instead, clear of the lane and the navigation bar; when the lane is absent, the bottom-margin position is used.
+
 The timer row below the SeekBar (`mTimeRow`, `R.id.timeRow`, holding the current time and the total duration) shows only when the seek-bar section can show it in full.
-In a full-size window it always shows.
-In a short window where the section is given a fixed share — shared or docked — `updateTimeVisibility` compares the section height with what the row needs: the SeekBar height, the row's 8dp top margin, the row's height, and the section's top and bottom padding.
-When the section is shorter, the row is hidden (`GONE`) and the SeekBar stays, centred in its share.
-When space returns, the row returns.
+In the chain the section is 0dp tall: it takes whatever the chain leaves it, so it is constrained exactly when its height is 0dp.
+`updateTimeVisibility` compares the predicted timer bottom against the actual visible activity window as well as the section's own height, and when the section is shorter the row is hidden (`GONE`) and its 8dp top margin is zeroed on the same turn, so the SeekBar stays centred in its share and the row's gap closes with it.
+When space returns, the row and its margin return.
 The check runs after `applySongInfoLayout` and again whenever the section's height changes, so dragging the split-screen divider re-evaluates it.
 There is no orientation rule and no hard-coded height threshold: the decision is a measurement of what fits.
 A half-cut timer never shows.
 
-The group is never hidden instead, because it carries what is playing plus home and favourite.
-Hiding the group would leave controls for a song the user cannot identify, and would take home and favourite with it, since both live inside the group.
-In the shared layout each half stays vertically centered in its own half, with the group's default top padding and its default gravities.
-It is never pinned to the top, and no extra top padding is added: the 16dp album-art offset pushed the centered group down and read as an extra gap at the top.
 The seek-bar progress drawable is `seekbar_progress_enabled`, the enabled-state progress; the name says which state it draws, the drawable itself is unchanged.
 
 ## The fingers
@@ -768,6 +771,18 @@ A player that returns to the foreground resyncs the same way.
 The player pulls a full snapshot on bind and on resume with `syncDisplayFromService()`, and asks the service to re-broadcast the full snapshot with `requestPlayerResync()`.
 Recording the foreground flag in `setActivityInForeground()` does not itself re-broadcast; the flag only gates volume-triggered playback.
 The carousel, song info, transport controls, and seek bar refresh without a recreate.
+
+A Previous / Next tap carries its own resync.
+Previous and Next accept a tap at most every 250ms (`TRANSPORT_DEBOUNCE_MS`).
+`playNextSong()` and `playPreviousSong()` start the transition-resync watchdog (`scheduleTransitionResync()`), which fires at 0, 250, and 500ms.
+Each tick asks the service to re-broadcast its current state with `requestPlayerResync()`.
+The last tick pulls the state directly with `syncDisplayFromService()`, so the UI reflects the service's current state from the service itself.
+The watchdog stops early when a newer generation commits, so it covers a broadcast that was delayed or dropped and never fights the normal path.
+A re-dispatch cancels the running watchdog first, and teardown cancels it too.
+
+Pending UI updates wait their turn.
+`updateUISafely()` queues each update in arrival order in `mPendingUIUpdates` and drains the queue in order, so a commit arriving while another update runs waits its turn rather than displacing it.
+Teardown clears the queue.
 
 ### Decisions made on the user's behalf
 

@@ -4,6 +4,29 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.8.1] - Dec 2, 2026
+
+### Overview
+
+Version 1.8.1 makes the player layout adaptive without re-parenting views and makes Next/Previous sync instantly from the service instead of depending on activity recreation or on a broadcast surviving power management.
+
+### Fixed
+
+- The ConstraintLayout chain in `activity_music_player.xml` is now the layout for every window. `applyAlbumArtSize()` only sets the art cap (300dp full, 180dp shrunk) and `GONE` below 400dp window height; `applySongInfoLayout()` no longer moves anything and only schedules the timer-row fit check.
+- Deleted `setSongInfoDocked()` and the docking fields and constants. The runtime re-parenting that dropped views on rotation and split-screen is gone; no view is ever re-parented.
+- `playNextSong()` and `playPreviousSong()` start the transition-resync watchdog, which re-asks the service for its state at 0/250/500ms and pulls the state directly on the last tick, stopping early when a newer-generation `UPDATE_PLAYER` commits. The UI no longer depends on activity recreation or on a broadcast surviving power management.
+- The Next/Previous debounce drops from 500ms to 250ms.
+- `updateUISafely()`'s single pending slot becomes a FIFO queue, so an `UPDATE_PLAYER` commit can no longer overwrite a queued transport refresh.
+- `updateTimeVisibility()` compares the seek-bar section's measured share against the visible window, so the timer row hides and its gap closes when the section cannot show it in full, and both return when space returns.
+- `onDestroy()` cancels the transition-resync watchdog and clears the pending-update queue.
+- Completed method-level Javadoc coverage across `MusicPlayer` and `ToastManager`: every method now carries a Javadoc.
+
+### Preserved
+
+- Existing playback, playlist, sorting, equalizer, album-art, metadata editing, folder selection, and localization implementations.
+- The 1.8.0 toolchain (Android Gradle Plugin 9.5.0, Gradle 9.6.0) and API 37 compile and target SDK.
+- Existing database records and the API 23 minimum supported platform.
+
 ## [1.8.0] - Nov 30, 2026
 
 ### Overview
