@@ -13,7 +13,6 @@ Version 1.8.1 makes the player layout adaptive without re-parenting views and ma
 - Next/Previous dispatch starts the transition-resync watchdog, which re-asks the service for its state at 0/250/500ms and pulls the state directly on the last tick, stopping early when a newer-generation update commits. Teardown cancels the watchdog and clears the pending-update queue.
 - The Next/Previous debounce drops from 500ms to 250ms, and the pending-update slot becomes a FIFO queue, so a service commit can no longer overwrite a queued transport refresh.
 - The timer row hides, with its gap closing, when the seek-bar section cannot show it in full, and both return when space returns.
-- Method-level Javadoc coverage is complete across Music Player and ToastManager: every method now carries a Javadoc.
 
 ## Preserved
 

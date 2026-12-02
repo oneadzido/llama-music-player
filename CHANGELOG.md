@@ -18,8 +18,7 @@ Version 1.8.1 makes the player layout adaptive without re-parenting views and ma
 - The Next/Previous debounce drops from 500ms to 250ms.
 - `updateUISafely()`'s single pending slot becomes a FIFO queue, so an `UPDATE_PLAYER` commit can no longer overwrite a queued transport refresh.
 - `updateTimeVisibility()` compares the seek-bar section's measured share against the visible window, so the timer row hides and its gap closes when the section cannot show it in full, and both return when space returns.
-- `onDestroy()` cancels the transition-resync watchdog and clears the pending-update queue.
-- Completed method-level Javadoc coverage across `MusicPlayer` and `ToastManager`: every method now carries a Javadoc.
+- `onDestroy()` cancels the transition-resync watchdog and clears the pending-update queue.u
 
 ### Preserved
 
