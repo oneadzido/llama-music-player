@@ -12,10 +12,12 @@ Version 1.8.1 focuses on a truly adaptive Music Player interface and immediate p
 
 ### Fixed
 
-- Kept the five transport controls together as a centred cluster with fixed gaps; extra horizontal room remains at the outer edges instead of expanding the gaps between controls. The wide-landscape dock uses proportionally smaller hit targets so the cluster fits its half-width column.
+- Kept the five transport controls together as a centred cluster with fixed gaps; extra horizontal room remains at the outer edges instead of expanding the gaps between controls. Preserved the same 48/52/56/52/48dp button dimensions and 8dp gaps in every orientation, including landscape split-screen; removed the dock-specific compact sizing that unintentionally reduced the controls. Landscape docking now requires a 640dp window so each half can accommodate the full cluster and its side insets.
+- Increased the transport row's top margin from 4dp to 12dp.
 - Capped album-art dimensions against the available window width while preserving the existing height-based full, reduced, and hidden states. Narrow 320dp windows no longer force the full 300dp art square.
 - Standardized the reserved toast lane at 48dp in stacked layouts and positioned Music Player toasts from the measured lane between transport controls and bottom actions. This returns vertical space to the seek-bar/timer area in compact portrait windows.
 - Published a playback snapshot as soon as Next/Previous establishes or retargets a PREPARING target. The carousel and song title/artist can follow the requested track without waiting for asynchronous MediaPlayer preparation, including when another prepare is already in flight.
+- Renamed the player-side repeat/shuffle debounce setting to `TRANSPORT_DEBOUNCE_DELAY_MS` and applied its 250ms interval to all five transport buttons. Reduced the service notification-action debounce to the same 250ms interval so notification controls stay aligned with the player controls.
 
 ### Preserved
 
