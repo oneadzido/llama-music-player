@@ -8,13 +8,15 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 1.8.3 fixes the out-of-scope Loose Track handoff so a requested incoming song can enter the Current Playlist through the existing Grace Period path and play without changing the active Playback Scope.
+Version 1.8.3 fixes incoming-file playback across Playback Scopes. Explicitly requested songs are resolved against a refreshed library snapshot even when they already exist in the library and therefore have no Loose Tracks entry. Songs excluded by the active Playback Scope enter the Current Playlist through the existing Grace Period inclusion path, allowing normal playback and next evaluation without changing the scope.
 
 ### Fixed
 
-- Promoted a requested incoming Loose Track into the Current Playlist when it is present in the full playlist but excluded by the active Playback Scope.
+- Refreshed the normal library playlist after an incoming song is requested when that song already exists in the library, allowing the service to resolve paths missing from its current playlist snapshot.
+- Prepared incoming artwork for both existing library songs and newly added Loose Tracks.
+- Added a requested incoming song to the Current Playlist when it is excluded by Playback Scope, reusing the existing Grace Period inclusion path.
 - Reconciled a pending incoming request after a same-order playlist refresh, allowing the existing playback state machine to resolve the newly included song.
-- Prevented duplicate Current Playlist entries by checking the incoming song path before adding it.
+- Prevented duplicate Loose Track and Current Playlist entries through existing path-based checks.
 
 ### Preserved
 
