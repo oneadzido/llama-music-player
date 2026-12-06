@@ -216,7 +216,7 @@ The nervous system has three parts.
 `BroadcastTranslator` is the spinal cord.
 Every in-process broadcast the app uses goes through it, so no class needs to know where the other classes are.
 It is registered once at process start, one receiver per stem, one typed event on the way out, one subscriber per event on the way back.
-In-process event delivery is provided by greenrobot, delivered through `BroadcastTranslator`.
+In-process event delivery is provided by greenrobot EventBus, delivered through `BroadcastTranslator`.
 
 `NavigationController` is the peripheral nerves.
 It enforces *declared liveness*.
