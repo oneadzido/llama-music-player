@@ -1,27 +1,22 @@
-# Llama Music Player v1.8.1
+# Llama Music Player v1.8.2
 
-**Release date:** December 05, 2026
+**Release date:** December 06, 2026
 
 ## Overview
 
-Version 1.8.1 tightens layout, carousel motion, and playback-state awareness.
-
-Layouts now adapt to measured window size across portrait, full landscape, and split-screen, with shared dimensions for all Activities. Buttons stay consistent. Toasts, timer, and transport controls align to measured space instead of fixed offsets.
-
-Carousel motion is smoother and more predictable. Swipe returns, commits, and reveals share one gentle curve. Next / Previous now animate like a real swipe. In-flight transitions are no longer cancelled by newer targets or repeat-one confirmations.
-
-Folder Manager and Metadata Editor now read playback state directly from the MusicService Binder, so they stay correct on resume and reconnect. Audio-effect work is off the UI thread.
+Version 1.8.2 unifies the top-bar layout contract across supporting Activities and all five Dialogs. Action buttons and titles now share the same `LayoutHelper` implementation, with consistent sizing, spacing, and centered title handling.
 
 ## Changed
 
-- Adaptive layout for portrait, full landscape, and split-screen using measured window size and shared dimensions.
-- Consistent action button and title layout across Activities and Dialogs.
-- Smoother carousel motion: unified easing, `500ms` swipe returns, swipe-like Next / Previous, and no mid-flight cancellation.
-- Folder Manager and Metadata Editor now use the MusicService Binder for playback-sensitive state.
-- Audio-effect work moved off the UI thread.
+- Renamed the shared top-bar dimensions and title-layout API in `LayoutHelper` to remove dialog-only naming.
+- Merged Activity and Dialog top-bar action-button layout into one shared helper.
+- Applied the shared top-bar title handler to Folder Manager, Playlist, Equalizer, and Metadata Editor.
+- Standardized top-bar action buttons at 84dp minimum width and 36dp height, with 12dp horizontal and 4dp vertical padding and zero outer margins.
+- Kept second-row Scope, Sort, Language, and section-header controls on their separate header-button layout contract.
+- Added an idempotency guard so the centered-title ellipsize watcher is not attached more than once.
 
-## Fixed
+## Preserved
 
-- Playlist refresh during genre loading is deferred and replayed instead of dropped.
-- Repeat-one no longer restarts an active swipe return.
-- Toasts, timer, and transport controls align to measured space instead of fixed offsets.
+- Music Player and its layout remain untouched.
+- ThemeHelper, `importFolderButton`, insets, and existing dimension resources remain untouched.
+- Dialog-specific content and behavior, and second-row header-control sizing, remain separate from top-bar handling.

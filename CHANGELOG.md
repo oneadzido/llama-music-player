@@ -4,6 +4,27 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.8.2] - Dec 06, 2026
+
+### Overview
+
+Version 1.8.2 unifies top-bar layout across supporting Activities and all five Dialogs, standardizing action-button geometry and centered title handling while keeping second-row header controls separate.
+
+### Changed
+
+- Renamed dialog-specific top-bar dimensions and title-layout API in `LayoutHelper` to shared top-bar names.
+- Merged Activity and Dialog top-bar action-button layout into one shared helper.
+- Applied the shared title handler to Folder Manager, Playlist, Equalizer, and Metadata Editor.
+- Standardized top-bar action buttons at 84dp minimum width, 36dp height, 12dp horizontal padding, 4dp vertical padding, and zero outer margins.
+- Retained the separate 68dp minimum-width contract for second-row Scope, Sort, Language, and section-header controls.
+- Added a keyed-tag guard to prevent duplicate centered-title ellipsize watchers.
+
+### Preserved
+
+- Music Player and its layout, ThemeHelper, `importFolderButton`, insets, and existing dimension resources remain untouched.
+- Dialog-specific behavior and second-row header-control behavior remain separate from top-bar layout.
+
+
 ## [1.8.1] - Dec 05, 2026
 
 ### Overview
