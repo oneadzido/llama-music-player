@@ -4,6 +4,24 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.8.3] - Dec 06, 2026
+
+### Overview
+
+Version 1.8.3 fixes the out-of-scope Loose Track handoff so a requested incoming song can enter the Current Playlist through the existing Grace Period path and play without changing the active Playback Scope.
+
+### Fixed
+
+- Promoted a requested incoming Loose Track into the Current Playlist when it is present in the full playlist but excluded by the active Playback Scope.
+- Reconciled a pending incoming request after a same-order playlist refresh, allowing the existing playback state machine to resolve the newly included song.
+- Prevented duplicate Current Playlist entries by checking the incoming song path before adding it.
+
+### Preserved
+
+- Playback Scope definition and persistence remain unchanged.
+- Existing Grace Period and next-evaluation behavior remain responsible for retaining and evaluating the song.
+- In-scope Loose Tracks continue through the normal playlist path.
+
 ## [1.8.2] - Dec 06, 2026
 
 ### Overview

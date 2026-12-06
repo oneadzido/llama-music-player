@@ -1,22 +1,19 @@
-# Llama Music Player v1.8.2
+# Llama Music Player v1.8.3
 
 **Release date:** December 06, 2026
 
 ## Overview
 
-Version 1.8.2 unifies the top-bar layout contract across supporting Activities and all five Dialogs. Action buttons and titles now share the same `LayoutHelper` implementation, with consistent sizing, spacing, and centered title handling.
+Version 1.8.3 fixes the out-of-scope Loose Track handoff. A requested incoming song that is present in the full playlist but excluded by the active Playback Scope is included in the Current Playlist through the existing Grace Period inclusion path, allowing the playback state machine to resolve and play it.
 
-## Changed
+## Fixed
 
-- Renamed the shared top-bar dimensions and title-layout API in `LayoutHelper` to remove dialog-only naming.
-- Merged Activity and Dialog top-bar action-button layout into one shared helper.
-- Applied the shared top-bar title handler to Folder Manager, Playlist, Equalizer, and Metadata Editor.
-- Standardized top-bar action buttons at 84dp minimum width and 36dp height, with 12dp horizontal and 4dp vertical padding and zero outer margins.
-- Kept second-row Scope, Sort, Language, and section-header controls on their separate header-button layout contract.
-- Added an idempotency guard so the centered-title ellipsize watcher is not attached more than once.
+- Added the pending incoming Loose Track to the Current Playlist when it is not already present, reusing the existing Grace Period inclusion pattern.
+- Reconciled pending incoming requests after same-order playlist refreshes so the pending path can resolve even when the full playlist order is unchanged.
+- Kept duplicate prevention path-based.
 
 ## Preserved
 
-- Music Player and its layout remain untouched.
-- ThemeHelper, `importFolderButton`, insets, and existing dimension resources remain untouched.
-- Dialog-specific content and behavior, and second-row header-control sizing, remain separate from top-bar handling.
+- Playback Scope definition and persistence are unchanged.
+- Existing next-evaluation logic remains responsible for deciding whether a Grace Period Song stays in the Current Playlist.
+- In-scope Loose Tracks retain their normal path.
