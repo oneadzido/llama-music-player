@@ -16,12 +16,15 @@ Version 1.8.3 fixes incoming-file playback across Playback Scopes. Explicitly re
 - Prepared incoming artwork for both existing library songs and newly added Loose Tracks.
 - Added a requested incoming song to the Current Playlist when it is excluded by Playback Scope, reusing the existing Grace Period inclusion path.
 - Reconciled a pending incoming request after a same-order playlist refresh, allowing the existing playback state machine to resolve the newly included song.
+- Kept the Music Player's no-song UI from replacing a valid incoming Grace Period song merely because the active Playback Scope is empty; the genuine no-song state still applies when no current or target song exists.
+- Made explicit incoming playback supersede the sticky cold-start preserved-pause restore, including when the restore's asynchronous library load is still pending or a restore prepare is already in flight.
 - Prevented duplicate Loose Track and Current Playlist entries through existing path-based checks.
 
 ### Preserved
 
 - Playback Scope definition and persistence remain unchanged.
 - Existing Grace Period and next-evaluation behavior remain responsible for retaining and evaluating the song.
+- Genuine empty-scope/no-song presentation and normal cold-start restoration remain unchanged when there is no explicit incoming request.
 - In-scope Loose Tracks continue through the normal playlist path.
 
 ## [1.8.2] - Dec 06, 2026
