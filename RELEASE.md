@@ -1,6 +1,6 @@
 # Llama Music Player v1.8.3
 
-**Release date:** December 06, 2026
+**Release date:** December 07, 2026
 
 ## Overview
 
@@ -15,6 +15,9 @@ Version 1.8.3 fixes incoming-file playback across Playback Scopes. Explicitly re
 - Prevented the empty-scope no-song UI from replacing a valid incoming Grace Period song; the placeholder state remains reserved for a genuinely empty player.
 - Ensured an explicit incoming request takes precedence over a pending cold-start preserved-pause restore, including an asynchronous restore load or an already-running restore prepare.
 - Kept duplicate prevention path-based; existing library songs are not inserted again as Loose Tracks.
+- Resolved Grace Period completion using successor paths from the existing Current Playlist, retaining the first candidate that survives the newly active Playback Scope. If none survives, playback falls back to the first song in a non-empty scope.
+- Preserved the original successor chain through consecutive scope changes while the current song remains in its Grace Period.
+- Refreshed Playlist Activity for null-song updates and removed the completed Grace Period row from Current Playlist after the successor commits.
 
 ## Preserved
 

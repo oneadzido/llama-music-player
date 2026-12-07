@@ -4,7 +4,7 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
-## [1.8.3] - Dec 06, 2026
+## [1.8.3] - Dec 07, 2026
 
 ### Overview
 
@@ -12,6 +12,9 @@ Version 1.8.3 fixes incoming-file playback across Playback Scopes. Explicitly re
 
 ### Fixed
 
+- Resolved Grace Period completion against the existing Current Playlist successor order, then filtered those path-based candidates through the newly active Playback Scope. If no candidate survives, playback falls back to the first song in the non-empty scope.
+- Preserved the original successor chain across consecutive scope changes while the current song remains in its Grace Period, rather than recapturing from its appended grace-period row.
+- Refreshed Playlist Activity on null-song player updates so completed Grace Period entries do not remain visible until the user taps a row; the completed entry is released from Current Playlist when the successor commits.
 - Refreshed the normal library playlist after an incoming song is requested when that song already exists in the library, allowing the service to resolve paths missing from its current playlist snapshot.
 - Prepared incoming artwork for both existing library songs and newly added Loose Tracks.
 - Added a requested incoming song to the Current Playlist when it is excluded by Playback Scope, reusing the existing Grace Period inclusion path.
