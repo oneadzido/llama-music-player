@@ -18,6 +18,7 @@ Version 1.8.3 fixes incoming-file playback across Playback Scopes. Explicitly re
 - Resolved Grace Period completion using successor paths from the existing Current Playlist, retaining the first candidate that survives the newly active Playback Scope. If none survives, playback falls back to the first song in a non-empty scope.
 - Preserved the original successor chain through consecutive scope changes while the current song remains in its Grace Period.
 - Refreshed Playlist Activity for null-song updates and removed the completed Grace Period row from Current Playlist after the successor commits.
+- When natural completion leaves the active scope empty, retained the completed song path and marked the recoverable empty-scope state. Applying a later non-empty scope restores the retained path when it survives, or prepares the first song in the new scope when it does not.
 
 ## Preserved
 
