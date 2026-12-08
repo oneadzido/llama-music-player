@@ -4,6 +4,23 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.8.4] - Dec 08, 2026
+
+### Overview
+
+Version 1.8.4 standardizes toast text alignment across activities and provides an immediately available album-art placeholder for every carousel slot.
+
+### Fixed
+
+- Centered toast TextViews within their overlay containers using shared layout gravity and disabled font padding. The same layout applies to temporary toasts and persistent overlays across all activities.
+- Preloaded the carousel's resource placeholder during attachment and reused it when themed artwork is unavailable.
+- Displayed the resolved placeholder in the previous, current, and next carousel slots, as well as the reveal overlay, whenever embedded artwork is unavailable.
+
+### Preserved
+
+- Activity-specific toast placement, overlay lifecycle, reattachment, fading, and dismissal behavior.
+- Carousel paging, shared artwork caching, real-art neighbour decoding, reveal timing, and commit handling.
+
 ## [1.8.3] - Dec 07, 2026
 
 ### Overview
