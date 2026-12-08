@@ -8,7 +8,7 @@ Version 1.8.5 applies one cursor and focus contract to the editable metadata fie
 
 ## Implemented
 
-- Applies focusability, touch focus, insertion-cursor visibility, and themed cursor color through one shared metadata-editor configuration for title, artist, album, year, genre, track, and lyrics.
+- Applies focusability, touch focus, insertion-cursor visibility, and themed cursor color through one shared metadata-editor configuration, with the custom cursor drawable assigned to every editable field for title, artist, album, year, genre, track, and lyrics.
 - Keeps file information read-only and keeps the metadata editor's view-mode fields non-focusable.
 - Accepts artwork handoffs only for paths in the adopted playback window.
 - Binds carousel slot decoding to the window generation and its previous, current, and next paths; callbacks from another generation do not populate the cache or trigger a reveal.
