@@ -8,19 +8,25 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 1.8.6 coordinates single-instance handling for dialog and activity destinations while retaining each opener's existing debounce and destination-specific behavior.
+Version 1.8.6 applies one shared, per-host, per-destination guard to dialog presentation and activity launches. Dialog destinations and activity destinations have separate entries; opening one destination does not block another.
 
-### Implemented
+### Dialog destinations
 
-- Adds a shared per-host, per-destination guard for dialog presentation and activity launches.
-- Applies the guard to Playback Scope, Credits, Theme, Language, Folder Manager, Playlist, Metadata Editor, Equalizer, Music Player navigation and restart, and the system folder, audio, image, and battery-optimization activities.
-- Routes the Equalizer preset dialog through the shared destination guard and releases its entry when the dialog is dismissed.
-- Retains independent destination entries so one destination does not block another.
+- Routes the Equalizer preset, Playback Scope, Credits, Theme, and Language dialogs through distinct shared-guard entries.
+- Acquires each dialog entry before presentation and releases it on dismissal; presentation failures release the acquired entry.
+- Keeps the Equalizer preset dialog's shared-guard entry as its sole single-instance state.
+
+### Activity destinations
+
+- Routes Folder Manager, Playlist, Metadata Editor, Equalizer, and Music Player navigation/restart through destination-specific activity entries.
+- Routes the system folder picker, audio picker, image picker, and battery-optimization request through separate system-activity entries.
+- Releases activity-launch entries on launch failure or when the launching host resumes.
 
 ### Preserved
 
-- Existing click debounce intervals, dialog contents, selection callbacks, activity intents, navigation flags, and transition animations.
-- Existing action-button behavior outside dialog and activity opener paths.
+- Existing click-debounce intervals remain a separate tap-throttling layer.
+- Dialog contents, selection callbacks, activity intents, request codes, navigation flags, and transition behavior remain intact.
+- Action buttons that do not open a dialog or activity retain their existing action-specific behavior and in-flight protections.
 
 ## [1.8.5] - Dec 08, 2026
 
