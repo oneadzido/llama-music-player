@@ -14,6 +14,9 @@
 # - actions/setup-java
 # - actions/upload-artifact
 #
+# Android SDK management:
+# - Google's Android CLI
+#
 # Signs the release APK using:
 # - llama_release_keys.zip (contains release.jks and release.txt, optionally in a subfolder)
 # - release.txt format:
@@ -387,10 +390,34 @@ jobs:
         distribution: 'temurin'
 
     # ========================================================================
-    # Set up Android build environment
+    # Install Google's Android CLI
     # ========================================================================
-    - name: Set up Android build environment
-      uses: android-actions/setup-android@v4
+    - name: Install Android CLI
+      run: |
+        set -euo pipefail
+
+        echo "=========================================="
+        echo "INSTALLING ANDROID CLI"
+        echo "=========================================="
+
+        sudo install -d -m 0755 /etc/apt/keyrings
+
+        curl -fsSL https://dl.google.com/linux/linux_signing_key.pub \
+          | sudo tee /etc/apt/keyrings/google.asc > /dev/null
+
+        sudo sh -c \
+          'echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google.asc] http://dl.google.com/android/cli/latest/debian/ stable main" > /etc/apt/sources.list.d/android-cli.list'
+
+        sudo apt-get update
+        sudo apt-get install -y android-cli
+
+        if ! command -v android > /dev/null 2>&1; then
+          echo "ERROR: Android CLI installation could not be verified."
+          exit 1
+        fi
+
+        echo "Android CLI installed:"
+        android --version
 
     # ========================================================================
     # Install Android SDK components from project configuration
@@ -402,6 +429,14 @@ jobs:
         echo "=========================================="
         echo "RESOLVING ANDROID SDK COMPONENTS"
         echo "=========================================="
+
+        # Use the runner's Android SDK when available. Otherwise,
+        # establish the standard per-user SDK location.
+        SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.android/sdk}}"
+        mkdir -p "$SDK_ROOT"
+
+        echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+        echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
         # Read compileSdk from the extracted app/build.gradle.
         COMPILE_SDK="$(sed -nE 's/^[[:space:]]*compileSdk[[:space:]]+([0-9]+).*$/\1/p' app/build.gradle | head -n 1)"
@@ -418,33 +453,17 @@ jobs:
         fi
 
         echo "Project compileSdk: $COMPILE_SDK"
+        echo "Android SDK location: $SDK_ROOT"
 
-        yes | sdkmanager --licenses > /dev/null 2>&1 || true
-
-        echo "Checking available Android platform packages..."
-        SDK_LIST="$(sdkmanager --list --channel=0 2>/dev/null)"
-
-        PLATFORM_PACKAGE="platforms;android-${COMPILE_SDK}"
-        MINOR_PACKAGE="platforms;android-${COMPILE_SDK}.0"
-
-        if grep -Fq "$PLATFORM_PACKAGE " <<< "$SDK_LIST"; then
-          :
-        elif grep -Fq "$MINOR_PACKAGE " <<< "$SDK_LIST"; then
-          PLATFORM_PACKAGE="$MINOR_PACKAGE"
-        else
-          echo "ERROR: No matching Android platform package was found."
-          echo "Requested compileSdk: $COMPILE_SDK"
-          echo "Available Android platform packages:"
-          grep -oE 'platforms;android-[0-9]+(\.[0-9]+)?' <<< "$SDK_LIST" | sort -Vu || true
-          exit 1
-        fi
-
-        echo "Installing platform: $PLATFORM_PACKAGE"
-        sdkmanager "platform-tools" "$PLATFORM_PACKAGE"
+        echo "Installing Android platform and platform-tools..."
+        android --sdk="$SDK_ROOT" sdk install \
+          "platforms/android-${COMPILE_SDK}" \
+          platform-tools
 
         echo ""
         echo "Installed Android SDK components:"
-        sdkmanager --list_installed 2>/dev/null || true
+        android --sdk="$SDK_ROOT" sdk list --all \
+          'platforms/android-.*'
 
         echo ""
         echo "Build-tools are resolved by the Android Gradle Plugin."
@@ -511,7 +530,13 @@ jobs:
 
         # Locate apksigner in the Android build-tools installed
         # or selected by the Android Gradle Plugin.
-        APKSIGNER="$(find "$ANDROID_HOME/build-tools" \
+        SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+        if [ -z "$SDK_ROOT" ] || [ ! -d "$SDK_ROOT/build-tools" ]; then
+          echo "ERROR: Android build-tools directory was not found."
+          exit 1
+        fi
+
+        APKSIGNER="$(find "$SDK_ROOT/build-tools" \
           -mindepth 2 -maxdepth 2 \
           -type f -name apksigner -executable \
           | sort -V | tail -n 1)"
