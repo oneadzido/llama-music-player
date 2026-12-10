@@ -214,7 +214,7 @@ jobs:
           exit 1
         fi
 
-        echo "Compiler tree matches the tree extracted from the archive."
+        echo "Compiler tree matches the tree extracted from the verified archive."
 
     # ========================================================================
     # Verify required Gradle files are present
@@ -404,7 +404,6 @@ jobs:
         echo "=========================================="
 
         # Read compileSdk from the extracted app/build.gradle.
-        # The project configuration remains the source of truth.
         COMPILE_SDK="$(sed -nE 's/^[[:space:]]*compileSdk[[:space:]]+([0-9]+).*$/\1/p' app/build.gradle | head -n 1)"
 
         if [ -z "$COMPILE_SDK" ]; then
@@ -419,17 +418,36 @@ jobs:
         fi
 
         echo "Project compileSdk: $COMPILE_SDK"
-        echo "Installing Android platform and platform-tools..."
 
         yes | sdkmanager --licenses > /dev/null 2>&1 || true
-        sdkmanager "platform-tools" "platforms;android-${COMPILE_SDK}"
+
+        echo "Checking available Android platform packages..."
+        SDK_LIST="$(sdkmanager --list --channel=0 2>/dev/null)"
+
+        PLATFORM_PACKAGE="platforms;android-${COMPILE_SDK}"
+        MINOR_PACKAGE="platforms;android-${COMPILE_SDK}.0"
+
+        if grep -Fq "$PLATFORM_PACKAGE " <<< "$SDK_LIST"; then
+          :
+        elif grep -Fq "$MINOR_PACKAGE " <<< "$SDK_LIST"; then
+          PLATFORM_PACKAGE="$MINOR_PACKAGE"
+        else
+          echo "ERROR: No matching Android platform package was found."
+          echo "Requested compileSdk: $COMPILE_SDK"
+          echo "Available Android platform packages:"
+          grep -oE 'platforms;android-[0-9]+(\.[0-9]+)?' <<< "$SDK_LIST" | sort -Vu || true
+          exit 1
+        fi
+
+        echo "Installing platform: $PLATFORM_PACKAGE"
+        sdkmanager "platform-tools" "$PLATFORM_PACKAGE"
 
         echo ""
         echo "Installed Android SDK components:"
-        sdkmanager --list_installed 2>/dev/null || sdkmanager --list 2>/dev/null | head -40
+        sdkmanager --list_installed 2>/dev/null || true
 
         echo ""
-        echo "Build-tools are resolved by the Android Gradle Plugin from the archive."
+        echo "Build-tools are resolved by the Android Gradle Plugin."
 
     # ========================================================================
     # Grant execute permission for gradlew
@@ -473,7 +491,7 @@ jobs:
         fi
 
     # ========================================================================
-    # Verify APK integrity, alignment, and signing
+    # Verify APK integrity and signing
     # ========================================================================
     - name: Verify APK integrity and signing
       env:
@@ -491,8 +509,8 @@ jobs:
 
         echo "Validating APK: $APK_PATH"
 
-        # Locate apksigner in the build-tools installed or selected
-        # by the Android Gradle Plugin. Do not assume a fixed version.
+        # Locate apksigner in the Android build-tools installed
+        # or selected by the Android Gradle Plugin.
         APKSIGNER="$(find "$ANDROID_HOME/build-tools" \
           -mindepth 2 -maxdepth 2 \
           -type f -name apksigner -executable \
@@ -505,10 +523,8 @@ jobs:
 
         echo "Using apksigner: $APKSIGNER"
 
-        # Keep release validation focused on the two checks that matter:
-        # the APK must have a valid signature, and it must be signed by
-        # the configured release keystore. Gradle handles APK packaging,
-        # alignment, and DEX generation as part of assembleRelease.
+        # Gradle handles APK packaging, alignment, and DEX generation
+        # as part of the assemble task.
         echo "[1/2] Verifying APK signature..."
         VERIFY_OUTPUT="$(mktemp)"
         if ! "$APKSIGNER" verify --verbose "$APK_PATH" >"$VERIFY_OUTPUT" 2>&1; then
@@ -568,10 +584,6 @@ jobs:
             exit 1
           fi
 
-          # Do not assume a specific apksigner output stream or capitalization.
-          # apksigner versions label this line differently. For example:
-          #   V2 Signer: certificate SHA-256 digest: <hex>
-          #   Signer #1 certificate SHA-256 digest: <hex>
           # Match the stable certificate/digest wording, not the signer label.
           APK_FINGERPRINT="$(grep -i 'certificate SHA-256 digest:' "$APK_CERT_OUTPUT" | head -n 1 | sed -E 's/.*certificate SHA-256 digest:[[:space:]]*//' | tr -cd '[:xdigit:]' | tr '[:upper:]' '[:lower:]' || true)"
           if [ -z "$APK_FINGERPRINT" ]; then
