@@ -1,8 +1,13 @@
+
 # ============================================================================
 # Llama Music Player - GitHub Actions Workflow
 # ============================================================================
 # This workflow builds the Llama Music Player APK on GitHub's runners.
-# Target stack configured by this workflow: SDK 35 (Android 15), AGP 8.2.2, Gradle 8.2, Java 17.
+#
+# Build environment:
+# - Java 17
+#
+# Build tools and Android SDK versions are resolved from the source archive.
 #
 # Uses official action versions:
 # - actions/checkout
@@ -60,8 +65,8 @@
 # SIGNING VERIFICATION
 # ============================================================================
 # Release builds verify the produced APK's signature with apksigner
-# from the installed Android SDK build-tools. Three properties are
-# enforced:
+# supplied by the Android build-tools installed for the project.
+# Three properties are enforced:
 #   1. A release build with no llama_release_keys.zip fails before
 #      Gradle runs. The workflow does not produce an unsigned release
 #      APK.
@@ -74,7 +79,7 @@
 #      was actually signed with.
 #
 # @author Richard Korbla Adzido
-# @version 1.5.0
+# @version 1.8.7
 # @since 1.0.0
 # ============================================================================
 
@@ -373,7 +378,7 @@ jobs:
         fi
 
     # ========================================================================
-    # Set up JDK 17 (required for AGP 8.2.2)
+    # Set up JDK 17
     # ========================================================================
     - name: Set up JDK 17
       uses: actions/setup-java@v5
@@ -382,27 +387,49 @@ jobs:
         distribution: 'temurin'
 
     # ========================================================================
-    # Set up Android SDK
+    # Set up Android build environment
     # ========================================================================
-    - name: Set up Android SDK
+    - name: Set up Android build environment
       uses: android-actions/setup-android@v4
 
     # ========================================================================
-    # Install SDK packages required by the build
+    # Install Android SDK components from project configuration
     # ========================================================================
-    - name: Install SDK packages
+    - name: Install Android SDK components
       run: |
+        set -euo pipefail
+
         echo "=========================================="
-        echo "INSTALLING SDK PACKAGES"
+        echo "RESOLVING ANDROID SDK COMPONENTS"
         echo "=========================================="
+
+        # Read compileSdk from the extracted app/build.gradle.
+        # The project configuration remains the source of truth.
+        COMPILE_SDK="$(sed -nE 's/^[[:space:]]*compileSdk[[:space:]]+([0-9]+).*$/\1/p' app/build.gradle | head -n 1)"
+
+        if [ -z "$COMPILE_SDK" ]; then
+          echo "ERROR: compileSdk could not be resolved from app/build.gradle."
+          echo "The workflow will not guess an Android platform version."
+          exit 1
+        fi
+
+        if ! [[ "$COMPILE_SDK" =~ ^[0-9]+$ ]]; then
+          echo "ERROR: invalid compileSdk value: $COMPILE_SDK"
+          exit 1
+        fi
+
+        echo "Project compileSdk: $COMPILE_SDK"
+        echo "Installing Android platform and platform-tools..."
 
         yes | sdkmanager --licenses > /dev/null 2>&1 || true
-
-        sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-35"
+        sdkmanager "platform-tools" "platforms;android-${COMPILE_SDK}"
 
         echo ""
-        echo "Installed components:"
+        echo "Installed Android SDK components:"
         sdkmanager --list_installed 2>/dev/null || sdkmanager --list 2>/dev/null | head -40
+
+        echo ""
+        echo "Build-tools are resolved by the Android Gradle Plugin from the archive."
 
     # ========================================================================
     # Grant execute permission for gradlew
@@ -464,17 +491,19 @@ jobs:
 
         echo "Validating APK: $APK_PATH"
 
-        BUILD_TOOLS_DIR="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' | sort -V | tail -n 1)"
-        if [ -z "$BUILD_TOOLS_DIR" ]; then
-          echo "ERROR: no Android build-tools installation was found."
+        # Locate apksigner in the build-tools installed or selected
+        # by the Android Gradle Plugin. Do not assume a fixed version.
+        APKSIGNER="$(find "$ANDROID_HOME/build-tools" \
+          -mindepth 2 -maxdepth 2 \
+          -type f -name apksigner -executable \
+          | sort -V | tail -n 1)"
+
+        if [ -z "$APKSIGNER" ]; then
+          echo "ERROR: apksigner was not found in the installed Android build-tools."
           exit 1
         fi
-        for tool in apksigner; do
-          if [ ! -x "$BUILD_TOOLS_DIR/$tool" ]; then
-            echo "ERROR: required Android tool is missing or not executable: $BUILD_TOOLS_DIR/$tool"
-            exit 1
-          fi
-        done
+
+        echo "Using apksigner: $APKSIGNER"
 
         # Keep release validation focused on the two checks that matter:
         # the APK must have a valid signature, and it must be signed by
@@ -482,7 +511,7 @@ jobs:
         # alignment, and DEX generation as part of assembleRelease.
         echo "[1/2] Verifying APK signature..."
         VERIFY_OUTPUT="$(mktemp)"
-        if ! "$BUILD_TOOLS_DIR/apksigner" verify --verbose "$APK_PATH" >"$VERIFY_OUTPUT" 2>&1; then
+        if ! "$APKSIGNER" verify --verbose "$APK_PATH" >"$VERIFY_OUTPUT" 2>&1; then
           cat "$VERIFY_OUTPUT"
           rm -f "$VERIFY_OUTPUT"
           echo "ERROR: apksigner rejected the APK signature."
@@ -532,7 +561,7 @@ jobs:
           fi
 
           APK_CERT_OUTPUT="$(mktemp)"
-          if ! "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$APK_PATH" >"$APK_CERT_OUTPUT" 2>&1; then
+          if ! "$APKSIGNER" verify --print-certs "$APK_PATH" >"$APK_CERT_OUTPUT" 2>&1; then
             cat "$APK_CERT_OUTPUT"
             rm -f "$APK_CERT_OUTPUT"
             echo "ERROR: apksigner could not report the APK signer certificate."
