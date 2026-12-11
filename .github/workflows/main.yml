@@ -12,10 +12,15 @@
 # Uses official action versions:
 # - actions/checkout
 # - actions/setup-java
+# - Official Android CLI
+# - actions/cache (optional)
 # - actions/upload-artifact
 #
-# Android SDK management:
-# - Google's Android CLI
+# Android SDK setup:
+# - Official Google Android CLI
+# - compileSdk is read from the extracted app/build.gradle
+# - The declared Android platform is installed for the build
+# - AGP resolves the required build-tools packages
 #
 # Signs the release APK using:
 # - llama_release_keys.zip (contains release.jks and release.txt, optionally in a subfolder)
@@ -82,7 +87,7 @@
 #      was actually signed with.
 #
 # @author Richard Korbla Adzido
-# @version 1.8.7
+# @version 1.8.8
 # @since 1.0.0
 # ============================================================================
 
@@ -139,7 +144,7 @@ jobs:
           exit 1
         fi
 
-        EXPECTED=$(tr -d '[:space:]' < "$SHA_FILE")
+        EXPECTED=$(awk 'NR == 1 { print $1; exit }' "$SHA_FILE")
         ACTUAL=$(sha256sum "$ARCHIVE" | awk '{print $1}')
 
         if [ "$EXPECTED" != "$ACTUAL" ]; then
@@ -170,7 +175,6 @@ jobs:
         unzip -o llama_music_player.zip
         rm llama_music_player.zip
         if [ -d "llama_music_player" ]; then
-          sudo chmod -R 755 llama_music_player
           echo "Copying contents to root..."
           cp -r llama_music_player/* . 2>/dev/null || true
           cp -r llama_music_player/.[!.]* . 2>/dev/null || true
@@ -390,83 +394,53 @@ jobs:
         distribution: 'temurin'
 
     # ========================================================================
-    # Install Google's Android CLI
+    # Install the official Android CLI
     # ========================================================================
-    - name: Install Android CLI
+    - name: Set up Android CLI
       run: |
         set -euo pipefail
 
-        echo "=========================================="
-        echo "INSTALLING ANDROID CLI"
-        echo "=========================================="
+        curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
+        echo "$HOME/.android/bin" >> "$GITHUB_PATH"
+        export PATH="$HOME/.android/bin:$PATH"
 
-        sudo install -d -m 0755 /etc/apt/keyrings
-
-        curl -fsSL https://dl.google.com/linux/linux_signing_key.pub \
-          | sudo tee /etc/apt/keyrings/google.asc > /dev/null
-
-        sudo sh -c \
-          'echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google.asc] http://dl.google.com/android/cli/latest/debian/ stable main" > /etc/apt/sources.list.d/android-cli.list'
-
-        sudo apt-get update
-        sudo apt-get install -y android-cli
-
-        if ! command -v android > /dev/null 2>&1; then
-          echo "ERROR: Android CLI installation could not be verified."
+        if ! command -v android >/dev/null 2>&1; then
+          echo "ERROR: Android CLI installation did not provide the android command."
           exit 1
         fi
 
-        echo "Android CLI installed:"
         android --version
 
     # ========================================================================
-    # Install Android SDK components from project configuration
+    # Install the Android platform declared by the source archive
     # ========================================================================
-    - name: Install Android SDK components
+    - name: Install project Android SDK platform
       run: |
         set -euo pipefail
 
-        echo "=========================================="
-        echo "RESOLVING ANDROID SDK COMPONENTS"
-        echo "=========================================="
-
-        # Use the runner's Android SDK when available. Otherwise,
-        # establish the standard per-user SDK location.
-        SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.android/sdk}}"
-        mkdir -p "$SDK_ROOT"
-
-        echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-        echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-
-        # Read compileSdk from the extracted app/build.gradle.
-        COMPILE_SDK="$(sed -nE 's/^[[:space:]]*compileSdk[[:space:]]+([0-9]+).*$/\1/p' app/build.gradle | head -n 1)"
-
-        if [ -z "$COMPILE_SDK" ]; then
+        COMPILE_SDK="$(sed -nE 's/^[[:space:]]*compileSdk[[:space:]]*=?[[:space:]]*([0-9]+).*$/\1/p' app/build.gradle | head -n 1)"
+        if [ -z "$COMPILE_SDK" ] || ! [[ "$COMPILE_SDK" =~ ^[0-9]+$ ]]; then
           echo "ERROR: compileSdk could not be resolved from app/build.gradle."
           echo "The workflow will not guess an Android platform version."
           exit 1
         fi
 
-        if ! [[ "$COMPILE_SDK" =~ ^[0-9]+$ ]]; then
-          echo "ERROR: invalid compileSdk value: $COMPILE_SDK"
-          exit 1
-        fi
+        SDK_ROOT="${ANDROID_HOME:-$RUNNER_TEMP/android-sdk}"
+        mkdir -p "$SDK_ROOT"
+        echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+        export ANDROID_HOME="$SDK_ROOT"
 
         echo "Project compileSdk: $COMPILE_SDK"
         echo "Android SDK location: $SDK_ROOT"
+        android --sdk="$SDK_ROOT" sdk install "platforms/android-${COMPILE_SDK}"
 
-        echo "Installing Android platform and platform-tools..."
-        android --sdk="$SDK_ROOT" sdk install \
-          "platforms/android-${COMPILE_SDK}" \
-          platform-tools
+        if [ ! -d "$SDK_ROOT/platforms/android-${COMPILE_SDK}" ]; then
+          echo "ERROR: Android platform android-${COMPILE_SDK} was not installed."
+          exit 1
+        fi
 
-        echo ""
-        echo "Installed Android SDK components:"
-        android --sdk="$SDK_ROOT" sdk list --all \
-          'platforms/android-.*'
-
-        echo ""
-        echo "Build-tools are resolved by the Android Gradle Plugin."
+        echo "Project Android platform is installed."
+        echo "AGP resolves the build-tools version required by the source build."
 
     # ========================================================================
     # Grant execute permission for gradlew
