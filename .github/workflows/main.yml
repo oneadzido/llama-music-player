@@ -425,17 +425,27 @@ jobs:
           exit 1
         fi
 
+        # Android 17 publishes its base platform with a minor-version suffix.
+        case "$COMPILE_SDK" in
+          37) PLATFORM_VERSION="37.0" ;;
+          *) PLATFORM_VERSION="$COMPILE_SDK" ;;
+        esac
+
+        PLATFORM_PACKAGE="platforms/android-${PLATFORM_VERSION}"
+        PLATFORM_DIR="platforms/android-${PLATFORM_VERSION}"
+
         SDK_ROOT="${ANDROID_HOME:-$RUNNER_TEMP/android-sdk}"
         mkdir -p "$SDK_ROOT"
         echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
         export ANDROID_HOME="$SDK_ROOT"
 
         echo "Project compileSdk: $COMPILE_SDK"
+        echo "Android SDK platform package: $PLATFORM_PACKAGE"
         echo "Android SDK location: $SDK_ROOT"
-        android --sdk="$SDK_ROOT" sdk install "platforms/android-${COMPILE_SDK}"
+        android --sdk="$SDK_ROOT" sdk install "$PLATFORM_PACKAGE"
 
-        if [ ! -d "$SDK_ROOT/platforms/android-${COMPILE_SDK}" ]; then
-          echo "ERROR: Android platform android-${COMPILE_SDK} was not installed."
+        if [ ! -d "$SDK_ROOT/$PLATFORM_DIR" ]; then
+          echo "ERROR: Android SDK platform $PLATFORM_PACKAGE was not installed."
           exit 1
         fi
 
