@@ -87,7 +87,7 @@
 #      was actually signed with.
 #
 # @author Richard Korbla Adzido
-# @version 1.8.8
+# @version 1.8.9
 # @since 1.0.0
 # ============================================================================
 
@@ -168,18 +168,27 @@ jobs:
     # ========================================================================
     - name: Extract llama_music_player.zip
       run: |
-        # Clear any leftover tree from a prior run so the extracted
-        # directory contains only archive contents.
-        rm -rf app/src app/build build .gradle
+        set -euo pipefail
 
-        unzip -o llama_music_player.zip
-        rm llama_music_player.zip
-        if [ -d "llama_music_player" ]; then
-          echo "Copying contents to root..."
-          cp -r llama_music_player/* . 2>/dev/null || true
-          cp -r llama_music_player/.[!.]* . 2>/dev/null || true
-          rm -rf llama_music_player
+        # Keep archive extraction outside the checkout. This avoids
+        # archive directory permissions affecting workspace cleanup.
+        rm -rf app/src app/build build .gradle
+        STAGING_DIR="$(mktemp -d "$RUNNER_TEMP/llama-source.XXXXXX")"
+
+        unzip -q "$GITHUB_WORKSPACE/llama_music_player.zip" -d "$STAGING_DIR"
+        SOURCE_DIR="$STAGING_DIR/llama_music_player"
+
+        if [ ! -d "$SOURCE_DIR" ]; then
+          echo "ERROR: Expected llama_music_player/ at the archive root."
+          echo "Archive contents:"
+          find "$STAGING_DIR" -maxdepth 2 -print
+          exit 1
         fi
+
+        echo "Copying verified archive contents to workspace root..."
+        cp -a "$SOURCE_DIR/." "$GITHUB_WORKSPACE/"
+        rm -f "$GITHUB_WORKSPACE/llama_music_player.zip"
+
         echo "Files after extraction:"
         ls -la
 
@@ -188,6 +197,7 @@ jobs:
           | sort -z \
           | xargs -0 sha256sum > /tmp/extracted-tree.sha256
         echo "Extracted tree recorded at /tmp/extracted-tree.sha256"
+        echo "Staged archive retained under RUNNER_TEMP until the job ends."
 
     # ========================================================================
     # Verify compiler reads the approved source
