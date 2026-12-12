@@ -109,7 +109,7 @@ The carousel holds no playlist, no index, no bitmap as primary state.
 ### Three-tier playlist and scope
 
 The heart also owns the three-tier playlist.
-`mFullPlaylist` is the immutable database reflection, `mScopedPlaylist` is the same list filtered by the active `PlaybackScope`, and `mCurrentPlaylist` is the active queue — the scoped playlist plus the grace-period songs at `mCurrentIndex` and `mTargetIndex`.
+`mFullPlaylist` is the committed library reflection plus any incoming candidate currently being validated, `mScopedPlaylist` is the same list filtered by the active `PlaybackScope`, and `mCurrentPlaylist` is the active queue — the scoped playlist plus the grace-period songs at `mCurrentIndex` and `mTargetIndex`.
 `rebuildPlaylists()` is the single mutator for the second and third tiers.
 
 `MusicService.mFullPlaylist` is the source of truth for playlist order.
@@ -129,6 +129,10 @@ The dialog does not bind `MusicService`; it returns the selected scope through `
 
 Every playback destination is evaluated against `mScopedPlaylist`, not the grace-period-extended `mCurrentPlaylist`.
 The grace-period entries keep the current and pending songs alive while a scope changes; they do not become candidates for manual Next or Previous, automatic completion, prepare-failure recovery, player-error recovery, or stall recovery.
+
+Incoming playback has a separate admission gate. `MusicPlayer` resolves the incoming path and creates its metadata object, then hands the song directly to `MusicService`; it does not write a new Loose Tracks record or wait for a library refresh. The service temporarily includes the candidate in its path-based queue and runs the ordinary MediaPlayer prepare/start sequence. Only a successful start confirms admission to `PlaylistManager`. A failed candidate is removed from the temporary queue and receives no new database record. Existing library songs use the same direct playback handoff without being re-inserted.
+
+The saved playback anchor is resolved on a dedicated restore worker, separate from the serialized library executor. The service prepares that single song first; full-library discovery and reconciliation continue independently and merge by path without displacing the active prepare or committed song.
 
 The two-index model carries one invariant the completion path depends on: a handoff is only real while `PREPARING`.
 While `PLAYING`, the target must equal the current song.
