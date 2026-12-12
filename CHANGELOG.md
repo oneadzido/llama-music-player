@@ -4,24 +4,31 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
-## [1.8.8] - Dec 11, 2026
+## [1.8.9] - Dec 12, 2026
 
 ### Overview
 
-Version 1.8.8 orders player updates within each playback generation, prevents delayed player and artwork work from replacing newer state, and protects the active display from stale cold-start metadata.
+Version 1.8.9 publishes playback identity, metadata, timing, transport state, and carousel identity as one immutable service snapshot identified by service instance, generation, and revision. MusicPlayer and AlbumArtCarousel render the same accepted publication, while equalizer session lifecycle and playback-parameter decisions remain coordinated by MusicService.
 
 ### Fixed
 
-- Publishes each player update with a monotonically increasing snapshot revision. MusicPlayer and AlbumArtCarousel reject older publications, including updates from the same playback generation.
-- Checks the adopted playback window before committing title, artist, and timing, preventing a delayed UI update from replacing a newer song display.
-- Prevents the delayed previous-song preload from applying metadata or artwork after MusicService has an active playback display.
-- Invalidates in-flight artwork decodes by path token so a decode started before invalidation cannot repopulate the shared cache with stale artwork.
+- Introduces immutable `PlaybackSnapshot`, carrying the display song, current and target paths, playback state, timing, favorite state, repeat and shuffle settings, scope identity, audio-session identity, and the matching `PlaybackWindow` under one service epoch, generation, and revision.
+- Uses the same service snapshot builder for direct player synchronization and `UPDATE_PLAYER` broadcasts. MusicPlayer rejects older publications, updates transport and seek/timing state immediately, and commits title and artist on the carousel's settle frame from one accepted service epoch, generation, and revision.
+- Identifies each MusicService instance with a service epoch, so a recreated service can publish fresh state even when its generation and revision counters restart, while delayed messages and artwork completions from the previous instance remain stale.
+- Keeps the preparing target as the displayed song while position and duration remain zero and seeking remains disabled until that target is prepared. Play/Pause reflects the service's play intent during preparation.
+- Keeps periodic service-snapshot reconciliation active during seeks and carousel transitions; position writes pause while those interactions are in progress, without suspending state discovery.
+- Removes the outgoing-song metadata write after a play request and the outgoing-song duration fallback from the periodic time display.
+- Resolves Music Player favorite actions against the displayed song path, rather than the previously committed song index during preparation.
+- Routes equalizer audio-session attachment and release through MusicService's serialized player worker. EqualizerActivity requests service-side attachment without directly attaching native effects; the service publishes the no-session state when playback returns to idle.
+- Publishes playback-state visibility to the player worker so tempo and pitch application evaluates the current service state.
+- Keeps an empty service display identity authoritative; MusicPlayer applies its no-song state without publishing a synthetic player update of its own.
 
 ### Preserved
 
-- MusicService as the playback authority and the existing playback generation, service publication, and UI event pathways.
-- Existing carousel slots, transition timing, deferred commits, shared artwork cache, and placeholder behavior.
-- Existing playback, queue, scope, and transport behavior outside stale-publication and artwork-invalidation handling.
+- MusicService as the sole playback authority, the existing Java/MediaPlayer state machine, the dedicated player HandlerThread, and established playback command/event pathways.
+- Existing playback generations, publication revisions, queue, scope, grace-period, resume, and notification behavior outside the coordinated display and equalizer paths.
+- Existing carousel slots, transition timing, deferred commits, path-based artwork cache, decode invalidation, and placeholder behavior.
+- Equalizer presets, bands, bass boost, surround, pitch, speed, and persisted settings.
 
 ## [1.8.7] - Dec 09, 2026
 

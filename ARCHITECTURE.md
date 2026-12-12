@@ -55,14 +55,15 @@ Each system below names the classes that own one kind of fact.
 
 ## The heart
 
-`MusicService`, `PlaybackWindow`, `AlbumArtCarousel`, `PlaybackScope`, `PlaybackScopeDialog`.
+`MusicService`, `PlaybackSnapshot`, `PlaybackWindow`, `AlbumArtCarousel`, `PlaybackScope`, `PlaybackScopeDialog`.
 
 ### State model
 
 The heart is `MusicService`, and its job is to pump audio through the app.
-A single `ServiceState` enum, two monotonic counters, and a two-index model (`mCurrentIndex` and `mTargetIndex`) hold every transition-related value.
+A single `ServiceState` enum, a service-instance identity, two monotonic counters, and a two-index model (`mCurrentIndex` and `mTargetIndex`) hold every transition-related value.
 State mutations run on the main thread; raw `MediaPlayer` calls run on a dedicated `HandlerThread`.
 Only marshalled `Runnable`s cross between them.
+The state enum is volatile because player-worker decisions, including playback-parameter application, must observe the latest main-thread state.
 
 ### Empty scope
 
@@ -79,10 +80,9 @@ It is not a two-line accessor; it is a guarded evaluation of "which song should 
 
 During a transition, the display song is the target.
 Otherwise it is the current song.
-The direct readers are `snapshotForNotification()`, the notification art prefetch, `getWindowSnapshot()`, and `broadcastUpdate()`: `snapshotForNotification()` calls `getDisplaySong()` unconditionally, with no branch on state, so the notification renders exactly the song the player screen renders for the same generation.
+The direct readers are `snapshotForNotification()`, the notification art prefetch, `getWindowSnapshot()`, and `getPlaybackSnapshot()`. `getPlaybackSnapshot()` captures the display song once with its metadata and the window that identifies the same path. During `PREPARING`, the display identity is the target; otherwise it is the committed current song.
 
-The consumers of the method treat null as an instruction to hold their current surface, rather than to clear it.
-The surface clears only when the state machine itself transitions to `IDLE`.
+A null display song is an explicit empty display identity. `MusicPlayer` applies its no-song state and `AlbumArtCarousel` clears its window; neither substitutes a locally remembered song for the service's empty state.
 
 ### Lifecycle boundaries
 
@@ -99,7 +99,10 @@ The saved player state is retained, so closing the app task does not itself disc
 
 ### Playback window
 
-The blood the heart pumps is `PlaybackWindow`: an immutable value holding three paths — the previous neighbour, the current song, the next neighbour — plus the service's monotonic transition counter.
+The service publishes one immutable `PlaybackSnapshot` containing its service-instance identity, generation and revision, display-song metadata and identity, current and target paths, play intent and actual play state, position and duration, favorite state, repeat and shuffle settings, scope identity, audio-session identity, and its `PlaybackWindow`.
+`MusicService.getPlaybackSnapshot()` is used for both direct synchronization and `UPDATE_PLAYER` publication, so both routes describe the same state shape.
+
+`PlaybackWindow` is the carousel-facing part of that snapshot: three paths — the previous neighbour, the displayed song, and the next song — plus the service-instance identity, generation, and publication revision.
 The service computes it; the carousel consumes it.
 The carousel holds no playlist, no index, no bitmap as primary state.
 
@@ -158,15 +161,20 @@ It has seven states — `IDLE`, `DRAGGING`, `COMMITTING`, `AWAITING_SNAPSHOT`, `
 Nothing is left over.
 Nothing is missing.
 
-`MusicService` owns the audio session for its full service lifetime.
+`MusicService` owns the active audio session and its effect lifecycle.
+Attachment and release are serialized with player operations; `EqualizerActivity` observes the published session identity and requests service-side attachment when it reconnects.
 Foreground promotion follows playback state, not the visibility of `MusicPlayer`, so an activity recreation does not interrupt a session that is still playing.
 
 A transition creates a new player, and a new player starts with default `PlaybackParams`.
-`onPrepared()` attaches through `EqualizerManager.attachToAudioSession()`, which snapshots and restores the current equalizer state across the session change.
-Playback parameters are applied on the player thread before `start()` and in the READY branch.
+`onPrepared()` attaches through `EqualizerManager.attachToAudioSession()` on the player thread, which snapshots and restores the current equalizer state across the session change.
+Attachment and release share that serialized worker; `EqualizerActivity` requests service-side attachment and never attaches a native effect itself.
+Playback parameters are applied on the player thread before `start()` and in the READY branch. The playback state read by that worker is volatile, so an externally requested tempo or pitch change is not gated by an out-of-date PAUSED value.
 
-The player screen treats song identity/timing and album art as separate projections of the same service snapshot.
-Title, artist, and seek-bar range/position are committed immediately when `UPDATE_PLAYER` arrives; the carousel independently adopts the window and decodes/animates art.
+`MusicPlayer` renders title, artist, favorite state, transport controls, seek-bar state, and timing from the accepted `PlaybackSnapshot` service epoch, generation, and revision.
+`AlbumArtCarousel` adopts the `PlaybackWindow` carried by that same publication and decodes/animates artwork for its paths.
+The service epoch distinguishes a recreated service from delayed publications belonging to its predecessor, even when the new service's generation and revision counters start again at zero.
+The periodic time display continues pulling service snapshots during seeks and carousel animations, but suppresses position writes while either interaction is active. It refreshes position only while the service reports the exact epoch, generation, and revision already adopted by the player; it never falls back to the outgoing song's duration during `PREPARING`.
+During `PREPARING`, the target song is displayed, timing is zeroed, and seeking is disabled until the target is prepared.
 
 ### Library reset, step by step
 
@@ -212,6 +220,8 @@ The subscribe/unsubscribe pair is wired to the singleton's lifecycle — the pri
 The nervous system has three parts.
 
 `MusicPlayer` is the brain — the main surface, coordinating everything the user sees.
+It sends playback commands to `MusicService` and renders only the latest accepted `PlaybackSnapshot`; it does not infer the current song from the committed index while a target is preparing.
+The transport glyphs, favorite state, seek range, elapsed time, and title/artist all come from that same publication.
 
 `BroadcastTranslator` is the spinal cord.
 Every in-process broadcast the app uses goes through it, so no class needs to know where the other classes are.
@@ -519,10 +529,10 @@ Every in-process event posted by `BroadcastTranslator` uses the default `ThreadM
 
 ### The commit turn
 
-Every transition the user can cause ends in a single main-thread turn.
-The album-art carousel's new bitmaps are installed, the title and artist are written, the seek bar's range is set, the transport glyph is updated, the notification is committed, and the media session's metadata is written, all on the same frame.
+Every transition the user can cause is published by the service as one service epoch, generation, and revision.
+MusicPlayer applies transport, favorite, seek-range, and timing state immediately from that publication. Title and artist commit on the carousel's settle frame so they identify the artwork at rest; AlbumArtCarousel adopts the matching window, while notification and media-session state are committed by the service on the publication turn.
 
-A resume is a commit turn too, and it commits synchronously.
+A resume is a publication turn too. The activity first pulls the same immutable service snapshot, then requests a fresh revision so later changes arrive through the normal observer path.
 The state machine enters PLAYING before the async `player.start()` is dispatched to the player thread, so every surface flips on the same main-thread turn the user's tap arrives.
 `broadcastUpdate` is the only path that commits the notification.
 A transport tap produces exactly one notification commit, fired by `broadcastUpdate` when the state machine has reached the new state.
