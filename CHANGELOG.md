@@ -17,7 +17,8 @@ Version 1.9.0 reconciles the library against current storage, keeps imported-fol
 - Commits a requested loose-track clear together with a successful library scan, so an interrupted scan does not erase the loose-track library.
 - Treats an empty, successfully completed folder scan as an authoritative empty result while retaining the last committed library when a scan is incomplete or access is denied.
 - Observes MediaStore audio-item changes only, coalesces event bursts, and limits automatic scans to one per 30 seconds. Non-audio writes and broad document-tree notifications do not trigger scans; StorageObserver does not send independent player-update or genre-loading broadcasts. PlaylistManager publishes the committed library/display refresh.
-- Validates a playback target before preparing it and requests library reconciliation when a target or completed track is no longer accessible.
+- Validates playback targets and completed tracks before use; removes unavailable paths from the service queue and resolves the next surviving song by path identity. Playlist Activity also removes detected missing files immediately, including a missing pending target.
+- Restores the persisted last song before the full library load completes, then merges the completed library into the active service playlist without restarting the restored song.
 - Runs service-side and activity-side library cache refreshes on serialized background workers and rejects stale service refresh completions.
 - Shows the metadata-loading overlay only after confirming that songs actually require genre work; playlist refreshes with no pending metadata work do not display a zero-progress overlay. Progress advances by processed songs, including files without an embedded genre.
 - Restores arrow-key caret navigation in the metadata editor's lyrics field.
@@ -26,6 +27,7 @@ Version 1.9.0 reconciles the library against current storage, keeps imported-fol
 ### Preserved
 
 - MusicService as the playback authority, the existing Java/MediaPlayer state machine, playback worker, queue, playback scopes, grace-period behavior, shuffle history, and existing playlist ordering.
+- The transport controls’ existing `canPlay`-based enablement and theme-color behavior for usable Play/Pause controls.
 - Loose-track availability when no imported folders are selected, including the existing loose-track playlist projection.
 - Existing database schema, favorite values on metadata updates, folder permissions, and the established broadcast/EventBus pathways.
 - Existing metadata fields, lyrics editing, album-art editing, and the metadata editor's view/edit modes.
