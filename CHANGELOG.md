@@ -4,6 +4,31 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.9.0] - Dec 12, 2026
+
+### Overview
+
+Version 1.9.0 reconciles the library against current storage, keeps imported-folder and loose-track ownership distinct, serializes playlist refresh work, and provides accurate metadata progress and lyrics-editor caret navigation.
+
+### Fixed
+
+- Removes imported songs whose files are no longer present and removes missing loose-track records from the database and in-memory library.
+- Reconciles imported and loose-track records in one database transaction. A path discovered in an imported folder is retained as an imported song and removed from the loose-track table; distinct files with matching metadata remain separate songs.
+- Commits a requested loose-track clear together with a successful library scan, so an interrupted scan does not erase the loose-track library.
+- Treats an empty, successfully completed folder scan as an authoritative empty result while retaining the last committed library when a scan is incomplete or access is denied.
+- Observes MediaStore audio changes and selected document-tree changes, debounces notifications, and requests a silent library reconciliation followed by the service-owned playlist refresh.
+- Validates a playback target before preparing it and requests library reconciliation when a target or completed track is no longer accessible.
+- Runs service-side and activity-side library cache refreshes on serialized background workers and rejects stale service refresh completions.
+- Shows the metadata-loading overlay only after confirming that songs actually require genre work; playlist refreshes with no pending metadata work do not display a zero-progress overlay. Progress advances by processed songs, including files without an embedded genre.
+- Restores arrow-key caret navigation in the metadata editor's lyrics field.
+
+### Preserved
+
+- MusicService as the playback authority, the existing Java/MediaPlayer state machine, playback worker, queue, playback scopes, grace-period behavior, shuffle history, and existing playlist ordering.
+- Loose-track availability when no imported folders are selected, including the existing loose-track playlist projection.
+- Existing database schema, favorite values on metadata updates, folder permissions, and the established broadcast/EventBus pathways.
+- Existing metadata fields, lyrics editing, album-art editing, and the metadata editor's view/edit modes.
+
 ## [1.8.9] - Dec 12, 2026
 
 ### Overview
