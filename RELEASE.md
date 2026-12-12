@@ -14,3 +14,4 @@ Version 1.9.0 hands incoming songs directly to the playback service, restores th
 - Resolves in-flight prepare and start callbacks against the song path in the current playlist, so a playlist replacement cannot commit an obsolete numeric index.
 - Observes changes in committed SAF document trees as well as MediaStore audio changes. Selecting a folder only stores its permission; the new tree is registered for observation after the user completes Folder Manager Update.
 - Keeps committed folder scanning, storage-observer registration, and genre enrichment independent of the Folder Manager Activity lifecycle. Late progress and completion callbacks cannot dereference a destroyed Activity or terminate the app process.
+- Limits automatic storage-observer scans to one per two minutes and treats changes received during an active scan as covered by that scan.

@@ -65,7 +65,7 @@ Rules:
 
 1. Folder selection is persisted; each `MusicLibrary` instance must refresh its local selected-folder set before rebuilding a snapshot after another component changes it.
 2. Importing a folder does not itself trigger the explicit scan/update operation.
-3. `StorageObserver` detects library changes during ordinary use and requests the established synchronization flow; it is not a substitute for the Folder Manager Update action.
+3. `StorageObserver` detects library changes during ordinary use and requests the established synchronization flow; it is not a substitute for the Folder Manager Update action. Debounced notifications are coalesced, automatic scans are separated by at least two minutes, and changes observed during an active scan are covered by that scan rather than queued as another scan.
 4. A completed library refresh is applied to the service before the UI is told that the playlist is current.
 5. Folder Manager counts, Playlist counts, scope-dialog Loose Tracks counts, and service projections must derive from consistent refreshed data.
 6. Database reads/writes and filesystem traversal must not hold UI-thread locks or block the main thread.

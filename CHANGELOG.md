@@ -18,10 +18,12 @@ Version 1.9.0 hands incoming songs directly to the playback service, restores th
 - Resolves in-flight prepare and start callbacks against the song path in the current playlist, so a playlist replacement cannot commit an obsolete numeric index.
 - Observes changes in committed SAF document trees as well as MediaStore audio changes. Selecting a folder only stores its permission; the new tree is registered for observation after the user completes Folder Manager Update.
 - Keeps committed folder scanning, storage-observer registration, and genre enrichment independent of the Folder Manager Activity lifecycle. Late progress and completion callbacks cannot dereference a destroyed Activity or terminate the app process.
+- Coalesces storage notifications into automatic scans no more often than once every two minutes; notifications received during an active scan are absorbed by that scan instead of scheduling another reconciliation.
 
 ### Preserved
 
 - The existing scan executor, database reconciliation, completion broadcast, genre-loading executor order, operation identifiers, and reset cancellation remain in place.
+- Automatic storage-change detection remains enabled during ordinary use; notification bursts are coalesced and do not create follow-up scans while a reconciliation is already running.
 
 - MusicService as the playback authority, the existing Java/MediaPlayer state machine, the dedicated player worker, playback scopes, grace-period behavior, shuffle history, and established playlist ordering.
 - The existing Play/Pause enablement and theming contract, including the original `canEnable, canEnable` arguments.
