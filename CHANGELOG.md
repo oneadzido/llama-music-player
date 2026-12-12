@@ -16,11 +16,12 @@ Version 1.9.0 reconciles the library against current storage, keeps imported-fol
 - Reconciles imported and loose-track records in one database transaction. A path discovered in an imported folder is retained as an imported song and removed from the loose-track table; distinct files with matching metadata remain separate songs.
 - Commits a requested loose-track clear together with a successful library scan, so an interrupted scan does not erase the loose-track library.
 - Treats an empty, successfully completed folder scan as an authoritative empty result while retaining the last committed library when a scan is incomplete or access is denied.
-- Observes MediaStore audio changes and selected document-tree changes, debounces notifications, and requests a silent library reconciliation followed by the service-owned playlist refresh.
+- Observes MediaStore audio-item changes only, coalesces event bursts, and limits automatic scans to one per 30 seconds. Non-audio writes and broad document-tree notifications do not trigger scans; StorageObserver does not send independent player-update or genre-loading broadcasts. PlaylistManager publishes the committed library/display refresh.
 - Validates a playback target before preparing it and requests library reconciliation when a target or completed track is no longer accessible.
 - Runs service-side and activity-side library cache refreshes on serialized background workers and rejects stale service refresh completions.
 - Shows the metadata-loading overlay only after confirming that songs actually require genre work; playlist refreshes with no pending metadata work do not display a zero-progress overlay. Progress advances by processed songs, including files without an embedded genre.
 - Restores arrow-key caret navigation in the metadata editor's lyrics field.
+- Includes valid Loose Tracks records in Playback Scope dialog counts, counting each normalized file path once and respecting imported-folder ownership.
 
 ### Preserved
 

@@ -124,7 +124,7 @@ A malformed serialized scope deserializes to `PlaybackScope.ALL_SONGS`, so a cor
 `PlaybackScopeDialog` is the UI through which the scope is chosen.
 It presents the seven modes as a single flat list and expands the selected mode's filter list below its row.
 The header reads `SCOPE MODE: <label>` and carries a live count of the songs the current selection would yield, computed through the same `PlaybackScope.matches(Song, Set)` matcher the service uses to build the playlist.
-Because the dialog and the service share one matcher, the number the dialog shows and the queue the service plays cannot disagree.
+Because the dialog and the service share one matcher, the number the dialog shows and the queue the service plays cannot disagree. The dialog loads imported songs and valid loose-track records from their respective tables; loose-track paths are normalized, deduplicated, and excluded when an imported folder owns the same file.
 The dialog does not bind `MusicService`; it returns the selected scope through `OnScopeAppliedListener`, and `FolderManager` broadcasts it under `APPLY_PLAYBACK_SCOPE`.
 
 Every playback destination is evaluated against `mScopedPlaylist`, not the grace-period-extended `mCurrentPlaylist`.
