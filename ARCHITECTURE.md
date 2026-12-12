@@ -109,12 +109,12 @@ The carousel holds no playlist, no index, no bitmap as primary state.
 ### Three-tier playlist and scope
 
 The heart also owns the three-tier playlist.
-`mFullPlaylist` is the committed library reflection plus any incoming candidate currently being validated, `mScopedPlaylist` is the same list filtered by the active `PlaybackScope`, and `mCurrentPlaylist` is the active queue — the scoped playlist plus the grace-period songs at `mCurrentIndex` and `mTargetIndex`.
+`mFullPlaylist` is the immutable database reflection, `mScopedPlaylist` is the same list filtered by the active `PlaybackScope`, and `mCurrentPlaylist` is the active queue — the scoped playlist plus the grace-period songs at `mCurrentIndex` and `mTargetIndex`.
 `rebuildPlaylists()` is the single mutator for the second and third tiers.
 
 `MusicService.mFullPlaylist` is the source of truth for playlist order.
 A sort operation must reorder this list before calling `rebuildPlaylists()`, because the scoped and current playback queues are derived from it.
-The service preserves the current and pending songs by path while rebuilding the derived queues. `setPlaylist()` removes duplicate normalized file paths before sorting, so a file represented by multiple library sources has one queue entry.
+The service preserves the current and pending songs by path while rebuilding the derived queues.
 
 The scope itself is `PlaybackScope`: an immutable value with seven kinds — All Songs, Favorites, Loose Tracks, Specific Folders, Specific Genres, Specific Artists, Specific Albums — and four filter sets, of which exactly one is populated for the four filter kinds.
 `matches(Song, Set)` is the only read.
@@ -124,17 +124,11 @@ A malformed serialized scope deserializes to `PlaybackScope.ALL_SONGS`, so a cor
 `PlaybackScopeDialog` is the UI through which the scope is chosen.
 It presents the seven modes as a single flat list and expands the selected mode's filter list below its row.
 The header reads `SCOPE MODE: <label>` and carries a live count of the songs the current selection would yield, computed through the same `PlaybackScope.matches(Song, Set)` matcher the service uses to build the playlist.
-Because the dialog and the service share one matcher, the number the dialog shows and the queue the service plays cannot disagree. The dialog loads imported songs and valid loose-track records from their respective tables; loose-track paths are normalized, deduplicated, and excluded when an imported folder owns the same file.
+Because the dialog and the service share one matcher, the number the dialog shows and the queue the service plays cannot disagree.
 The dialog does not bind `MusicService`; it returns the selected scope through `OnScopeAppliedListener`, and `FolderManager` broadcasts it under `APPLY_PLAYBACK_SCOPE`.
 
 Every playback destination is evaluated against `mScopedPlaylist`, not the grace-period-extended `mCurrentPlaylist`.
 The grace-period entries keep the current and pending songs alive while a scope changes; they do not become candidates for manual Next or Previous, automatic completion, prepare-failure recovery, player-error recovery, or stall recovery.
-
-Incoming playback has a separate admission gate. `MusicPlayer` resolves the incoming path and creates its metadata object, then hands the song directly to `MusicService`; it does not write a new Loose Tracks record or wait for a library refresh. The service temporarily includes the candidate in its path-based queue and runs the ordinary MediaPlayer prepare/start sequence. Only a successful start confirms admission to `PlaylistManager`. A failed candidate is removed from the temporary queue and receives no new database record. If no previous song has been established, the service resolves the saved song or the first readable song in the active playback scope and only publishes an empty-player state when that scope has no playable songs. Existing library songs use the same direct playback handoff without being re-inserted.
-
-The saved playback anchor is resolved on a dedicated restore worker, separate from the serialized library executor. The service prepares that single song first; full-library discovery and reconciliation continue independently and merge by path without displacing the active prepare or committed song.
-
-An asynchronous prepare is identified by its song path, not by the numeric index captured when it began. Playlist replacement can reorder or remove entries while MediaPlayer is preparing or starting; each callback resolves the path against the current playlist before committing state. A removed current or target path invalidates its index, and recovery selects a surviving scoped path rather than reusing an obsolete position.
 
 The two-index model carries one invariant the completion path depends on: a handoff is only real while `PREPARING`.
 While `PLAYING`, the target must equal the current song.
@@ -216,8 +210,7 @@ The lungs breathe life into the playlist.
 Folder scans, genre loads, and library resets are all `PlaylistManager`'s job, and each of the three is an operation on the `NavigationController` stack that declares its own liveness window.
 The reset operation has a write barrier, an invalidation broadcast, and a completion signal, and its structure follows four rules: one owner, one write barrier, one invalidation broadcast, one completion signal.
 
-The `TRIGGER_GENRE_LOADING` stem is a `TriggerGenreLoadingEvent` posted by `BroadcastTranslator` and consumed by a single `@Subscribe` method on the manager.
-Genre candidates are counted before a progress overlay is shown; a playlist refresh with no pending metadata work does not display a zero-progress overlay. Folder scans, database reconciliation, and genre extraction are serialized on the manager's worker. Service-side library refreshes use a dedicated worker and generation token so an older result cannot replace a newer playlist.
+The `TRIGGER_GENRE_LOADING` stem is now a `TriggerGenreLoadingEvent` posted by `BroadcastTranslator` and consumed by a single `@Subscribe` method on the manager.
 The subscribe/unsubscribe pair is wired to the singleton's lifecycle — the private constructor and `shutdown()` — rather than to an activity lifecycle, because the manager is not an `Activity`.
 
 ## The nervous system
@@ -251,8 +244,6 @@ A single touch on the album-art container is classified on its first significant
 Memory is split by lifetime.
 `MusicLibrary` is the working memory — the songs loaded for this session.
 `SongDatabase` is the long-term memory, holding two tables with identical schemas: `songs` for imported folders and `loose_songs` for tracks opened from other apps.
-A completed folder scan reconciles both tables in one transaction: imported paths belong to `songs`, existing files outside imported folders may remain in `loose_songs`, and missing files belong to neither table. A path present in both sources is retained only as an imported song. An empty successful scan is a valid result; an incomplete or permission-denied scan does not replace the last committed library. A user-requested loose-track clear is part of the same successful commit rather than a separate pre-scan deletion.
-`MusicLibrary.refreshCache()` validates both sources before publishing its in-memory projection, and performs database and filesystem work on a worker thread.
 Reads resolve column indexes once per query and reuse them across rows.
 `AlbumArtCache` is the visual memory — the decoded bitmaps, held process-wide because a bitmap is a fact about a song, not a fact about a screen.
 `Song` is a single memory: one song and its facts.
@@ -269,8 +260,9 @@ Pitch and speed are user preferences, not per-track state.
 `attachToAudioSession()` snapshots and restores the current preset, band levels, bass boost, surround, pitch, and speed, so a later read returns the user's values, not defaults.
 
 `StorageObserver` is the listening.
-It observes the audio MediaStore URI and committed selected document-tree URIs. Changes are debounced and request a silent library reconciliation; the completed result is then published to MusicService through the normal playlist-update event. Selecting a folder only stores its permission. A newly selected tree becomes observable after the user completes Folder Manager Update, so folder import alone does not start a scan. Observer registration and cancellation are lifecycle-safe, and removed folder selections are no longer observed.
-MediaStore image/video collections and writes outside the selected trees do not trigger the audio-library workflow.
+It registers a single content observer for the audio MediaStore URI.
+Audio additions, removals, and metadata edits trigger a quiet period and then a scan.
+Image, video, and download writes do not.
 
 `CharacterMapper` is the reading.
 When a tag is absent, unreadable, or carries a recognized placeholder value, the parser produces a canonical value in the app's current language, resolved from a string resource at the moment it is needed.
@@ -391,7 +383,6 @@ The activities that own size-dependent layout re-apply it from `onConfigurationC
 
 Shared adaptive dimensions live in `values/dimens.xml`; smallest-width resource folders provide tuned values for 320dp, 360dp, 400dp, 600dp, and 840dp windows.
 The same shared dimensions are applied to Music Player, Playlist, Folder Manager, Equalizer, Metadata Editor, and reusable song, folder, and playback-scope rows.
-The Metadata Editor lyrics field uses arrow-key movement for left, right, up, and down caret navigation while retaining multiline text editing.
 Scope, Sort, and Language buttons are 28dp high, 68dp minimum width, 12dp horizontal padding, 8dp start/end margins.
 
 `LayoutHelper` owns reusable view geometry and density conversion shared by Activities and Dialogs. It applies the established Activity action-button layout and compact Scope, Sort, and Language layouts. It also owns the common layout contract used by all five dialogs: shared dialog dimensions and padding, root orientation, action and section bars, header-button geometry and padding, weighted title and label widths, count and indicator spacing, weighted scrolling content, selectable-row geometry, dividers, and trailing spacers. Each dialog retains its content, theme drawables, colors, selection behaviour, window configuration, and intentional differences — including the Credits dialog's 4dp trailing gap and the resource-responsive Playback Scope rows. The helper does not own window insets or screen-specific layout decisions. `MusicPlayer`, the supporting Activities, and all five Dialogs delegate their shared layout operations and density conversion to it.
