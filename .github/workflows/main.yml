@@ -175,7 +175,53 @@ jobs:
         rm -rf app/src app/build build .gradle
         STAGING_DIR="$(mktemp -d "$RUNNER_TEMP/llama-source.XXXXXX")"
 
-        unzip -q "$GITHUB_WORKSPACE/llama_music_player.zip" -d "$STAGING_DIR"
+        # Extract with Python rather than unzip: ZIP entries can carry
+        # restrictive Unix directory modes that make the extracted tree
+        # unreadable to the runner. Preserve executable bits, but normalize
+        # all directory and file permissions to usable values.
+        python3 - "$GITHUB_WORKSPACE/llama_music_player.zip" "$STAGING_DIR" <<'PYTHON'
+        import pathlib
+        import stat
+        import sys
+        import zipfile
+
+        archive_path = pathlib.Path(sys.argv[1])
+        staging_dir = pathlib.Path(sys.argv[2])
+        expected_root = "llama_music_player/"
+        found_root = False
+
+        with zipfile.ZipFile(archive_path) as archive:
+            for entry in archive.infolist():
+                name = entry.filename.replace("\\", "/")
+                if name == "llama_music_player" or name.startswith(expected_root):
+                    found_root = True
+                else:
+                    raise SystemExit(f"ERROR: Unexpected archive-root entry: {name}")
+
+                relative = pathlib.PurePosixPath(name)
+                if relative.is_absolute() or ".." in relative.parts:
+                    raise SystemExit(f"ERROR: Unsafe archive path: {name}")
+
+                destination = staging_dir.joinpath(*relative.parts)
+                if entry.is_dir():
+                    destination.mkdir(parents=True, exist_ok=True)
+                    destination.chmod(0o755)
+                    continue
+
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with archive.open(entry) as source, destination.open("wb") as target:
+                    target.write(source.read())
+
+                archived_mode = entry.external_attr >> 16
+                executable = bool(archived_mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH))
+                if relative.as_posix() == "llama_music_player/gradlew":
+                    executable = True
+                destination.chmod(0o755 if executable else 0o644)
+
+        if not found_root:
+            raise SystemExit("ERROR: Expected llama_music_player/ at the archive root.")
+        PYTHON
+
         SOURCE_DIR="$STAGING_DIR/llama_music_player"
 
         if [ ! -d "$SOURCE_DIR" ]; then
