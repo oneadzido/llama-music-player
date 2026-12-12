@@ -130,9 +130,11 @@ The dialog does not bind `MusicService`; it returns the selected scope through `
 Every playback destination is evaluated against `mScopedPlaylist`, not the grace-period-extended `mCurrentPlaylist`.
 The grace-period entries keep the current and pending songs alive while a scope changes; they do not become candidates for manual Next or Previous, automatic completion, prepare-failure recovery, player-error recovery, or stall recovery.
 
-Incoming playback has a separate admission gate. `MusicPlayer` resolves the incoming path and creates its metadata object, then hands the song directly to `MusicService`; it does not write a new Loose Tracks record or wait for a library refresh. The service temporarily includes the candidate in its path-based queue and runs the ordinary MediaPlayer prepare/start sequence. Only a successful start confirms admission to `PlaylistManager`. A failed candidate is removed from the temporary queue and receives no new database record. Existing library songs use the same direct playback handoff without being re-inserted.
+Incoming playback has a separate admission gate. `MusicPlayer` resolves the incoming path and creates its metadata object, then hands the song directly to `MusicService`; it does not write a new Loose Tracks record or wait for a library refresh. The service temporarily includes the candidate in its path-based queue and runs the ordinary MediaPlayer prepare/start sequence. Only a successful start confirms admission to `PlaylistManager`. A failed candidate is removed from the temporary queue and receives no new database record. If no previous song has been established, the service resolves the saved song or the first readable song in the active playback scope and only publishes an empty-player state when that scope has no playable songs. Existing library songs use the same direct playback handoff without being re-inserted.
 
 The saved playback anchor is resolved on a dedicated restore worker, separate from the serialized library executor. The service prepares that single song first; full-library discovery and reconciliation continue independently and merge by path without displacing the active prepare or committed song.
+
+An asynchronous prepare is identified by its song path, not by the numeric index captured when it began. Playlist replacement can reorder or remove entries while MediaPlayer is preparing or starting; each callback resolves the path against the current playlist before committing state. A removed current or target path invalidates its index, and recovery selects a surviving scoped path rather than reusing an obsolete position.
 
 The two-index model carries one invariant the completion path depends on: a handoff is only real while `PREPARING`.
 While `PLAYING`, the target must equal the current song.
@@ -267,8 +269,8 @@ Pitch and speed are user preferences, not per-track state.
 `attachToAudioSession()` snapshots and restores the current preset, band levels, bass boost, surround, pitch, and speed, so a later read returns the user's values, not defaults.
 
 `StorageObserver` is the listening.
-It observes the audio MediaStore URI and the selected document-tree URIs. Changes are debounced and request a silent library reconciliation; the completed result is then published to MusicService through the normal playlist-update event. Observer registration and cancellation are lifecycle-safe, and removed folder selections are no longer observed.
-Image, video, and unrelated download writes do not trigger the audio-library workflow.
+It observes the audio MediaStore URI and committed selected document-tree URIs. Changes are debounced and request a silent library reconciliation; the completed result is then published to MusicService through the normal playlist-update event. Selecting a folder only stores its permission. A newly selected tree becomes observable after the user completes Folder Manager Update, so folder import alone does not start a scan. Observer registration and cancellation are lifecycle-safe, and removed folder selections are no longer observed.
+MediaStore image/video collections and writes outside the selected trees do not trigger the audio-library workflow.
 
 `CharacterMapper` is the reading.
 When a tag is absent, unreadable, or carries a recognized placeholder value, the parser produces a canonical value in the app's current language, resolved from a string resource at the moment it is needed.
