@@ -58,7 +58,7 @@ It targets **Android 17 (API 37)**.
 
 1. Open the [latest GitHub release](https://github.com/oneadzido/llama-music-player/releases/latest).
 2. Download the APK attached to the release.
-3. If prompted, allow installation from the app or browser you used to open the APK.
+3. If prompted, allow installation from the app or browser that opened the APK.
 4. Open the APK and follow Android's installation instructions.
 
 ## First-time setup
@@ -99,9 +99,10 @@ The manifest also declares service and audio-related permissions used for backgr
 
 ## Project documentation
 
-- [Release notes](RELEASE.md) — overview, fixes, and preserved behaviour for the current release.
-- [Changelog](CHANGELOG.md) — release-by-release project history.
+- [Current release](RELEASE.md) — version and included capabilities.
+- [Project reference](CHANGELOG.md) — current feature summary.
 - [Architecture](ARCHITECTURE.md) — application components, responsibilities, communication, and playback design.
+- [Engineering invariants](INVARIANTS.md) — state ownership and behavioral contracts.
 - [Privacy policy](PRIVACY.md) — data handling and permissions.
 - [Origin story](ORIGIN_STORY.md) — the story behind the project.
 

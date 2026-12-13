@@ -1,131 +1,111 @@
-# Llama Music Player — Engineering Invariants
+# Engineering Invariants
 
-**Applies to:** the complete Android application source tree  
-**Purpose:** preserve established behavior and ownership boundaries during every change
+These rules define state ownership and observable behavior across the Llama Music Player source tree.
 
-This document is a behavioral contract, not a proposed redesign. The implementation remains Java, Android Views, the existing `MusicService`, the existing playback engine, and the existing library/database architecture.
+## 1. State ownership
 
-## 1. Authority and ownership
-
-| State or responsibility | Authoritative owner | Consumers must not do |
+| State or responsibility | Owner | Consumer contract |
 |---|---|---|
-| Current song, playback state, position, duration, queue, scope, repeat, shuffle, transition | `MusicService` | Maintain a competing playback timeline or queue |
-| Audio execution and player lifecycle | `MusicService` on its player execution thread | Call the player directly from an Activity, adapter, receiver, or dialog |
-| Imported and loose local-song snapshots | `MusicLibrary` | Treat a screen's cached list as the library authority |
-| Persisted song and metadata records | `SongDatabase` | Assume an in-memory `Song` mutation is persisted |
-| Genre extraction and progress | `PlaylistManager` | Hold playlist refresh hostage after terminal completion |
-| External storage-change detection | `StorageObserver` | Start an unsolicited folder import/scan |
-| Published playback view | immutable `PlaybackSnapshot` / `PlaybackWindow` | Mutate a published snapshot or infer queue order in the UI |
-| Artwork bitmap reuse | `AlbumArtCache` | Evict the shared cache for routine theme/language recreation |
-| Current edit target and SAF-selected transaction target | `MetadataEditor` | Reuse a prior transaction's selected file on a later editor opening |
-| Screen-only row state | Activity/adapter-owned values | Mutate service/library-owned `Song` instances optimistically |
+| Current song, playback state, position, duration, queue, scope, repeat, shuffle, transitions | `MusicService` | Read published state and send commands to the service |
+| MediaPlayer lifecycle and audio-session lifecycle | `MusicService` | Do not call the player directly from UI components |
+| Imported and loose local-song snapshots | `MusicLibrary` | Treat returned values as library data, not playback authority |
+| Persisted song and metadata records | `SongDatabase` | Persist changes through the database-owning operation |
+| Folder scans and genre enrichment | `PlaylistManager` | Observe operation callbacks and lifecycle-safe completion |
+| External audio-library change detection | `StorageObserver` | React only to relevant library changes |
+| Playback presentation | `PlaybackSnapshot` and `PlaybackWindow` | Render immutable publications without deriving queue order |
+| Shared decoded artwork | `AlbumArtCache` | Reuse cache entries across presentation lifecycles |
+| Theme and locale | `ThemeManager` and `LanguageManager` | Apply selected values to the current surface |
+| Audio-effect configuration | `EqualizerManager` | Coordinate native effects through the service audio session |
 
-## 2. Identity invariants
+## 2. Song identity
 
-1. A song is identified by its file path, not by its title, artist, display label, or transient list index.
-2. Every cross-list reconciliation resolves current, target, pending, grace-period, and saved-song identities by path.
-3. A list index is valid only for the exact list snapshot from which it was obtained.
-4. Comparisons and duplicate prevention must use one consistent path identity policy. Do not introduce title-based fallback identity.
-5. A URI selected through SAF is bound to the path it independently resolves to or to a database record that confirms that exact URI/path association.
+1. A song is identified by its normalized file path.
+2. Cross-list reconciliation resolves current, target, pending, grace-period, and saved-song identities by path.
+3. An index is valid only for the exact list snapshot from which it was obtained.
+4. Title, artist, album, display text, and transient indices are not song identity.
+5. A SAF URI and its resolved path must refer to the same file. An unresolved URI must not be paired with an unrelated path.
 
-## 3. Three-playlist invariants
+## 3. Playlist projections
 
-`MusicService` owns three distinct projections:
+`MusicService` owns three playlist projections:
 
-- **Full Playlist (`mFullPlaylist`):** committed library songs in the active sort order.
-- **Scoped Playlist (`mScopedPlaylist`):** songs eligible under the active playback scope.
-- **Current Playlist (`mCurrentPlaylist`):** the active queue, including only the current/target/pending grace-period exceptions required to complete a transition.
+- **Full Playlist:** the committed ordered library view.
+- **Scoped Playlist:** Full Playlist filtered by the active playback scope.
+- **Current Playlist:** the active playback queue, including current or pending Grace Period Songs when needed to complete a transition.
 
 Rules:
 
-1. The Full Playlist is the source for deriving the other two lists.
-2. Scope and sort changes rebuild the projections through the service's established rebuild path.
-3. Current, target, and pending songs are preserved by path where the grace-period contract permits.
-4. A grace-period song preserves an already-started transition; it does not silently become a new manual Next destination.
-5. One normalized file identity appears at most once in a projection.
-6. Imported-folder ownership takes precedence over Loose Tracks. A file inside an imported folder is not also a Loose Track.
-7. Missing/unreadable files are removed from the appropriate persisted and in-memory source and cannot remain playable or visible after refresh commits.
-8. A user tapping a visible song must cause the service to prepare and play that exact path. The UI must not infer success from the tap itself.
-9. A manually requested song outside the active scope is admitted to the Current Playlist through the service's pending/target grace-period rebuild path; callers must not append directly to the derived queue.
+1. The service derives Scoped Playlist and Current Playlist from Full Playlist.
+2. Scope and sort changes are applied through the service's playlist rebuild path.
+3. Current and pending songs are retained by path while the grace-period contract applies.
+4. A Grace Period Song remains eligible to finish its existing playback transition; it does not become a new manual Next or Previous destination solely because it is present in Current Playlist.
+5. A normalized file path appears at most once in a playlist projection.
+6. Imported-folder ownership takes precedence over Loose Tracks for the same file.
+7. Missing or unreadable files are removed from the visible and service-owned queue projections when detected.
+8. Selecting a playlist row sends its exact path to `MusicService`; the service owns preparation and playback.
+9. An incoming song is an optional playback request. Library loading and normal playlist publication proceed independently.
 
-## 4. Playback invariants
+## 4. Playback state
 
 1. `MusicService` is the only playback authority. UI, notification, Bluetooth, headset, and media-session actions send commands to it.
-2. Player calls are serialized on the service's player execution context; service state transitions are serialized on the service's state-owning context.
-3. Preparation success and playback start are separate milestones. A prepared-but-not-started song is `READY`, not `PLAYING`.
-4. A failed prepare/start does not commit a new incoming file to the library or queue.
-5. A failed incoming candidate is discarded; fallback is resolved by path and prepared as `READY`, awaiting explicit Play.
-6. A failed incoming candidate must not delete an already-existing library record for that path.
-7. Completion is processed once and resolves its successor using the current scope, repeat mode, shuffle history, and queue rules.
-8. User pause, audio-focus interruption, Bluetooth pause, and cold-start restoration are distinct causes and must not overwrite one another's intent.
-9. Restoring the last song must not wait for a full library scan when a valid saved path can be resolved independently.
-10. A paused valid song is not an empty-player state.
+2. MediaPlayer operations are serialized on the service's player execution context.
+3. Preparation and playback start are separate milestones. A prepared song that has not started is `READY`, not `PLAYING`.
+4. A failed incoming candidate does not create a new Loose Tracks record or remain as a temporary queue entry.
+5. A failed incoming candidate does not remove an existing library record for the same path.
+6. If an incoming candidate cannot play, the service resolves a playable target from its normal playback queue and active scope.
+7. Completion is processed once and selects its successor according to scope, repeat mode, shuffle history, and queue rules.
+8. User pause, audio-focus interruption, Bluetooth pause, and service lifecycle state remain distinct inputs to playback intent.
+9. A valid prepared or paused song is not an empty-player state.
+10. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.
 
-## 5. Library and storage invariants
+## 5. Library and storage
 
-1. Folder selection is persisted; each `MusicLibrary` instance must refresh its local selected-folder set before rebuilding a snapshot after another component changes it.
-2. Importing a folder does not itself trigger the explicit scan/update operation.
-3. `StorageObserver` detects library changes during ordinary use and requests the established synchronization flow; it is not a substitute for the Folder Manager Update action. Debounced notifications are coalesced, automatic scans are separated by at least two minutes, and changes observed during an active scan are covered by that scan rather than queued as another scan.
-4. A completed library refresh is applied to the service before the UI is told that the playlist is current.
-5. Folder Manager counts, Playlist counts, scope-dialog Loose Tracks counts, and service projections must derive from consistent refreshed data.
-6. Database reads/writes and filesystem traversal must not hold UI-thread locks or block the main thread.
-7. Concurrent loads/refreshes must not allow an older snapshot to overwrite a newer committed snapshot.
-8. Database promotion between Loose Tracks and imported-folder ownership must be transactional or otherwise prevent duplicate ownership during intermediate states.
-9. A successfully committed folder scan queues genre enrichment from `PlaylistManager`; the continuation must not depend on a Folder Manager or Music Player Activity callback, or on `MusicService` completing a separate refresh first.
+1. Folder selection records the selected document tree and its permissions.
+2. The explicit Folder Manager **UPDATE** action runs the folder scan.
+3. `StorageObserver` detects relevant audio-library changes during normal use and requests the synchronization flow; folder selection alone does not start a scan.
+4. Library reads, database work, and filesystem traversal do not block the main thread.
+5. A newer library snapshot supersedes an older asynchronous result.
+6. Service playlist publication preserves the current or preparing song by path when that path remains valid.
+7. Loose Tracks contain readable local files not owned by an imported folder.
+8. Folder Manager and Playback Scope dialog counts use library data; playback queue order and state remain service-owned.
 
-## 6. Metadata invariants
+## 6. Metadata
 
-1. Each new Metadata Editor opening resolves fresh metadata for the song playing at that time.
-2. A SAF-selected alternate file belongs only to that editing transaction.
-3. The editor's read target, granted URI, and write path must all refer to the same file.
-4. An unresolved URI must never retain an unrelated previous path.
-5. Async metadata results carry a generation/session identity; stale callbacks cannot overwrite a newer selection or editor session.
-6. Metadata writes update the correct existing database source (imported or loose) and must not create duplicate records in the other source.
-7. Metadata editing must not synchronously wait on the main thread for service state or playback callbacks.
+1. Metadata is loaded from the file target supplied to the editor when that editor session opens.
+2. The Music Player entry point supplies the service's current display-song path and matching URI.
+3. A SAF-selected alternate file belongs only to the active editing transaction.
+4. The editor's read target, granted URI, and write path identify the same file.
+5. Asynchronous metadata results are associated with their editor session and target path.
+6. Metadata writes update the matching imported or Loose Tracks record without creating duplicate ownership.
+7. Metadata and artwork file operations do not synchronously block the main thread.
 
-## 7. Snapshot, UI, and artwork invariants
+## 7. UI and artwork
 
-1. Activities and dialogs render service-published state; they do not invent playback state from stale local indices.
-2. A transient service-binding gap is not proof of an empty library or empty player.
-3. A confirmed empty service snapshot eventually renders the true empty state; a stale song must not remain indefinitely.
-4. A `PlaybackWindow` and its `PlaybackSnapshot` must represent the same publication/transition identity when used together.
-5. Asynchronous artwork loads are accepted only for the song/window generation they were requested for.
-6. Theme and language changes do not change playback identity, pause state, queue, or current artwork.
-7. Activity recreation must reattach to the service and synchronize before showing a false empty placeholder.
-8. Shared artwork cache eviction is reserved for memory pressure or explicit cache invalidation, not ordinary theme/language changes.
-9. Transport icon enablement/theming preserves the established `canEnable, canEnable` arguments for Play and Pause; do not substitute `isPlaying` or `canPlay`.
+1. Activities and dialogs render state owned by their respective service or manager.
+2. A temporary service-binding gap is not evidence that the library or playback queue is empty.
+3. A confirmed empty playback snapshot renders the no-song state.
+4. A `PlaybackSnapshot` and `PlaybackWindow` used together describe the same service publication.
+5. Artwork callbacks are accepted only for the request and playback-window identity that initiated them.
+6. Theme and language changes do not alter playback identity, queue, or play state.
+7. Routine Activity recreation reuses valid cached artwork for the same song.
+8. The carousel renders the service's window and does not maintain its own playlist or authoritative index.
 
-## 8. Async, threading, and lifecycle invariants
+## 8. Async work and lifecycle
 
-1. Every async result that can mutate state must prove it still belongs to the current request/session/generation before committing.
-2. Every operation that announces START must eventually publish a terminal completion on success, no-work, cancellation, and failure paths.
-3. Terminal completion releases UI loading gates even if the worker failed.
-4. Progress represents actual work; zero-work operations do not display misleading progress.
-5. Destroyed Activities do not receive UI mutations from late callbacks.
-6. Activity destruction/recreation does not destroy service-owned playback state.
-7. Executors, handlers, receivers, observers, service bindings, and listeners have explicit lifecycle cleanup.
-8. Avoid synchronous waits on the main thread and avoid polling when an existing callback/event path provides completion.
+1. Every asynchronous state mutation validates its request, session, generation, path, or lifecycle identity before commit.
+2. Operations that publish a start state also publish a terminal state for success, no-work, cancellation, and failure.
+3. Terminal completion releases loading gates on every outcome.
+4. Progress reflects actual work; a zero-work operation does not display a moving progress state.
+5. Destroyed Activities do not receive view mutations from late callbacks.
+6. Activity lifecycle events do not own service playback lifetime.
+7. Executors, handlers, receivers, observers, bindings, and listeners have explicit cleanup.
+8. Use existing callback and event paths instead of main-thread waits or polling.
 
-## 9. Compatibility, resources, and release invariants
+## 9. Resources and compatibility
 
-1. Preserve the existing Java/Android Views architecture; do not add Kotlin, Compose, a second playback engine, or an unnecessary event bus.
-2. Preserve API-level guards and supported minimum Android behavior.
-3. User-visible text comes from localized resources; localized toast/message strings follow the project's punctuation convention (no added terminal full stop).
-4. Resource identifiers and string keys remain consistent across locale files; translations still require semantic review.
-5. No unrelated formatting, import reordering, layout redesign, or broad refactoring is bundled into a behavioral fix.
-6. Every modified Java/XML file receives the project's required version header update when the release brief requires it.
-7. Documentation describes current behavior, not historical fix narratives, unless the document is explicitly a changelog/release note.
-
-## 10. Change review gates
-
-Before editing, record the root cause, authoritative owner, affected invariants, failure paths, preserved behavior, and expected verification. After editing:
-
-- inspect the complete changed methods and their callers;
-- search for duplicate writers and stale index/path assumptions;
-- inspect every success, failure, cancellation, no-work, and lifecycle path;
-- run resource/XML validation and string-key consistency checks;
-- run available Java/Gradle compilation and static checks;
-- verify ZIP integrity and exact extracted contents for release archives;
-- report device-only scenarios as unverified unless actually exercised.
-
-A change is not complete merely because its immediate screen or method appears correct. It must preserve all related invariants.
+1. Keep the Java and Android Views architecture and the existing playback engine.
+2. Retain API-level guards for supported Android versions.
+3. User-visible text comes from localized resources.
+4. Localized message strings follow the project punctuation convention and do not add a terminal full stop.
+5. Locale resources use consistent string identifiers and matching placeholders.
+6. Modified source and resource files follow the project's file-header and version conventions.

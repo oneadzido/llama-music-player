@@ -1,8 +1,8 @@
-<!-- docs/PRIVACY.md | Author: Richard Korbla Adzido | Version: 1.8.2 -->
+<!-- docs/PRIVACY.md | Author: Richard Korbla Adzido | Version: 1.9.0 -->
 
 # Privacy Policy for Llama Music Player
 
-**Last Updated:** December 05, 2026
+**Last Updated:** December 13, 2026
 
 ---
 
