@@ -8,30 +8,18 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 1.9.0 strengthens service-owned playback and library coordination, supports optional incoming-song playback alongside normal library loading, and synchronizes metadata changes across the player and playlist while preserving the active song's playback state.
+Version 1.9.0 improves the consistency and reliability of existing playback, album-art presentation, and metadata-editing functionality.
 
-### Fixed
+### Improvements
 
-- Validates an incoming song through the normal MediaPlayer prepare-and-start path before creating a new Loose Tracks record. A failed incoming attempt leaves no new library record or temporary queue entry.
-- When an incoming request fails before a previous song is established, resolves the saved song or the first readable song in the active playback scope. The empty-player state is published only after the resolved scope is confirmed to contain no playable songs.
-- Resolves and prepares the saved playback song on a dedicated restore worker, then merges the full library without displacing the active song or prepare.
-- Resolves in-flight prepare and start callbacks against the song path in the current playlist, so a playlist replacement cannot commit an obsolete numeric index.
-- Observes changes in committed SAF document trees as well as MediaStore audio changes. Selecting a folder only stores its permission; the new tree is registered for observation after the user completes Folder Manager Update.
-- Keeps committed folder scanning, storage-observer registration, and genre enrichment independent of the Folder Manager Activity lifecycle. Late progress and completion callbacks cannot dereference a destroyed Activity or terminate the app process.
-- Coalesces storage notifications into automatic scans no more often than once every two minutes; notifications received during an active scan are absorbed by that scan instead of scheduling another reconciliation.
-- Opens Metadata Editor against the current song reported by MusicService and loads its metadata for that editing session. A SAF-selected alternate file remains scoped to the active edit transaction.
-- Publishes successful metadata edits to MusicService so the current player display, service-owned playlist, and corresponding playlist row receive the updated metadata and artwork.
-- Rebuilds the visible playlist from the service-owned playlist after a metadata update, keeping the displayed rows consistent with the active sort order, search results, and current-playing marker.
-- Captures the current song's playback position and playing state through MusicService before a metadata write. After a successful write, playback resumes from the captured position only when the song was playing beforehand; a paused song remains paused.
-- Adopts the initial service song directly in the album-art carousel, avoiding a track-transition animation during initial presentation and Activity recreation.
+- Improves album-art synchronization with the current song provided by MusicService, including initial presentation and Activity recreation.
+- Improves metadata update propagation so successfully saved changes are reflected in the player and playlist.
+- Improves playback-state preservation during metadata updates, retaining the current playback position and previous playing or paused state.
 
 ### Preserved
 
-- The existing scan executor, database reconciliation, completion broadcast, genre-loading executor order, operation identifiers, and reset cancellation remain in place.
-- Automatic storage-change detection remains enabled during ordinary use; notification bursts are coalesced and do not create follow-up scans while a reconciliation is already running.
-- MusicService as the playback authority, the existing Java/MediaPlayer state machine, the dedicated player worker, playback scopes, grace-period behavior, shuffle history, and established playlist ordering.
-- The existing Play/Pause enablement and theming contract, including the original `canEnable, canEnable` arguments.
-- Existing database schema, favorite values, folder permissions, incoming-file handling for existing library songs, and established broadcast/EventBus pathways.
+- MusicService remains the authority for the active song and playback state throughout the metadata-edit transaction.
+- Existing playlist ordering, playback scope, and queue identity remain unchanged by a metadata-only edit.
 
 ## [1.8.9] - Dec 12, 2026
 
