@@ -66,7 +66,7 @@ When launched from `MusicPlayer`, the editor target comes from the service's cur
 
 `LlamaMusicPlayer` initializes application-wide facilities. `BroadcastTranslator` carries typed in-process events. `NavigationController` coordinates navigation actions and button groups. `NotificationController` publishes media-session and notification state. `BluetoothReceiver` translates supported headset events into service commands.
 
-`ToastManager` presents transient and persistent messages. `OverlayManager` coordinates operation overlays with Activity lifecycle events. `PermissionChecker` and `StorageAccessHelper` centralize access checks and storage grants.
+`ToastManager` presents transient and persistent progress messages. `OverlayManager` coordinates blocking dim-and-spinner overlays for operations that require them, such as metadata reads and playlist sorting; folder updates use non-blocking progress feedback and NavigationController button state instead. `PermissionChecker` and `StorageAccessHelper` centralize access checks and storage grants.
 
 ## Activity and dialog ownership
 

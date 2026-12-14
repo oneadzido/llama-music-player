@@ -68,7 +68,7 @@ Rules:
 6. Service playlist publication preserves the current or preparing song by path when that path remains valid.
 7. Loose Tracks contain readable local files not owned by an imported folder.
 8. Folder Manager and Playback Scope dialog counts use library data; playback queue order and state remain service-owned.
-9. The folder-sync progress toast remains visible for the lifetime of an active folder scan, including while Folder Manager is not foregrounded; scan progress continues to reach the visible Activity through `BroadcastTranslator` even if the initiating Activity is destroyed. Scan completion or failure ends the operation-owned overlay.
+9. Folder updates do not acquire a blocking `OverlayManager` dim layer. `NavigationController` manages navigation-button state, while `ToastManager` owns persistent scan progress and `BroadcastTranslator` delivers updates to the visible Activity even if Folder Manager is destroyed. Scan completion or failure ends the progress operation.
 
 ## 6. Metadata
 

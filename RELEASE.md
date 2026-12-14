@@ -9,12 +9,12 @@ Version 1.9.1 keeps the folder-sync progress toast visible for the full duration
 ## Fixed
 
 - Keeps the persistent folder-sync toast alive between scan progress callbacks through the existing PlaylistManager heartbeat.
-- Uses one shared folder-sync operation identifier for the Folder Manager overlay and PlaylistManager heartbeat, so progress visibility follows the active scan rather than the Folder Manager Activity remaining in the foreground.
+- Removes the blocking dim-and-spinner overlay from folder updates; NavigationController continues managing navigation controls while ToastManager presents scan progress.
 - Publishes song-discovery progress through the existing BroadcastTranslator application event channel, allowing the visible Activity to keep updating the toast after the initiating Folder Manager Activity is destroyed.
 
 ## Preserved
 
 - Existing folder scanning, progress throttling, completion handling, and playlist synchronization pathways.
 - Existing callback behavior for Folder Manager while it remains alive; application-level progress events supplement it for Activity transitions and recreation.
-- Existing persistent overlay presentation and Folder Manager update controls.
+- Existing persistent progress toast presentation and Folder Manager update controls; folder updates do not block the screen with OverlayManager.
 - MusicService playback authority and existing playlist, scope, and queue behavior.
