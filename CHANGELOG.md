@@ -8,18 +8,20 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 1.9.5 keeps the visible playlist stable during folder synchronization and refreshes it from the completed playlist published by MusicService.
+Version 1.9.5 keeps the visible Playlist Activity stable during library synchronization and reconciles identified storage changes against affected song records, reserving full library scans for changes that cannot be resolved or require new-file discovery.
 
-### Fixed
+### Improved
 
-- **Playlist synchronization display:** Suppresses individual song-discovery events from changing the visible Playlist Activity while a playlist sync is active. The existing `DISPLAY_PLAYLIST` publication refreshes the completed service-owned playlist after synchronization.
-- **Playlist consistency:** Preserves the existing search, sort, scroll-position, and current-song presentation paths by using the established service refresh rather than incrementally constructing the visible list.
+- **Targeted storage reconciliation:** Refreshes metadata or removes an existing song by its resolved path without enumerating every selected folder.
+- **Full-scan fallback:** Uses a rate-limited full scan when a storage notification cannot be mapped to an existing song or requires discovery of a new file.
+- **Playlist display during synchronization:** Suppresses per-song discovery updates in an already-open Playlist Activity until the completed service playlist is published.
 
 ### Preserved
 
-- Song-discovery progress remains available to the existing folder-sync progress presentation.
-- NavigationController continues disabling conflicting navigation actions during playlist synchronization.
-- MusicService remains the authority for the current playlist and playback state.
+- Existing database source ownership and favorite state during metadata refreshes.
+- MusicService ownership of the authoritative playlist and existing library-refresh broadcasts.
+- Existing storage-observer filtering, debounce behavior, and folder-scan progress handling.
+- Existing playlist progress reporting and service-owned playback state.
 
 ## [1.9.4] - Dec 14, 2026
 
