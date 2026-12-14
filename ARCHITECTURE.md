@@ -34,6 +34,8 @@ The current song may finish its existing playback when it leaves the active scop
 
 `MusicPlayer` binds to `MusicService`, accepts playback snapshots, and renders the current player state. Its transport controls, seek bar, repeat and shuffle controls, favorite action, and incoming-file handoff all communicate with the service.
 
+At startup, `MusicPlayer` waits until runtime permissions and the battery-optimization request are resolved before starting player restoration and displaying the persistent “Just a moment” message. The message remains active until `MusicService` publishes a prepared or active playback state (`READY`, `PAUSED`, or `PLAYING`), or explicitly reports that initial restoration completed with no song. The service's initial unresolved `IDLE` state is not treated as completion.
+
 `AlbumArtCarousel` consumes `PlaybackWindow` publications. It owns artwork presentation, decoding requests, gesture handling, and transition animation. It does not own playlist order or a playback index. `AlbumArtCache` shares decoded artwork between presentation surfaces.
 
 `PlaylistActivity` binds to the service and renders `getCurrentPlaylist()` as a searchable, sortable list. Selecting a row sends a path-based play request to the service. Favorite changes are staged locally and committed through `MusicService` before a sort is requested or the Activity pauses, so a sort cannot rebuild the service playlist from stale favorite flags. File-availability checks run away from the UI thread; detected unavailable paths are removed from the displayed list and submitted to the service for queue reconciliation.

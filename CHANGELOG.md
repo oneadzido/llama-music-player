@@ -4,6 +4,24 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.9.3] - Dec 14, 2026
+
+### Overview
+
+Version 1.9.3 keeps the player initialization message visible until the service restores the last song to a usable playback state or confirms that no song can be restored. It also standardizes English error wording and updates the Credits dialog version display.
+
+### Fixed
+
+- **Player initialization feedback:** Displays the existing “Just a moment” message after runtime permissions and the battery-optimization request are resolved, and keeps it visible until the service publishes `READY`, `PAUSED`, or `PLAYING`, or confirms the completed no-song `IDLE` state.
+- **Startup prerequisite ordering:** Defers player restoration while the battery-optimization system request is open; accepting or declining the request allows initialization to continue.
+- **English error wording:** Standardizes library-load and service-start errors on the full phrase “Could not”.
+
+### Preserved
+
+- MusicService remains the authority for playback readiness and the restored song state.
+- The no-song startup result is distinguished from the service's initial, unresolved `IDLE` state.
+- Existing permission checks, battery-exemption request behavior, last-song restoration, and playback-state transitions.
+
 ## [1.9.2] - Dec 14, 2026
 
 ### Overview
@@ -3783,7 +3801,7 @@ The album-art carousel now animates on every kind of song transition — a track
 Repeat-one has a dedicated animation that matches its behaviour: a small glide toward the neighbour and back, whether the restart came from the user's press or the track looping on its own.
 The playlist sort has been moved off the main thread in both the service and the adapter, so the sort overlay's spinner rotates freely throughout the operation, and the overlay now waits for the RecyclerView to settle with the new ordering before it dismisses.
 
-### What's New
+### New Features
 
 - **Carousel animates on automatic transitions** — A song ending on its own, a headset media button skip, a shuffle pick, or a repeat-one restart all now animate the album-art strip exactly as a transport button press does.
   Previously these transitions arrived as instantaneous snaps: the audio changed, the strip's slots updated, but nothing moved.
@@ -3873,7 +3891,7 @@ The playlist sort has been moved off the main thread in both the service and the
 
 Two new interaction features, a split-screen layout that reshapes the whole app, a redesigned loading indicator, a process-wide overlay architecture, and a three-slot album-art carousel that renders the playback window the service publishes.
 
-### What's New
+### New Features
 
 - **Volume-aware playback** — Reaching volume 0 pauses playback.
   Raising the volume above 0 resumes it.
@@ -4077,7 +4095,7 @@ This release restructures roughly half the non-UI classes.
 Four subsystems were rewritten end to end, two classes were renamed, and the framework media session classes were migrated to the AndroidX support library.
 The user-facing behavior is largely unchanged; the code underneath is not.
 
-### What's New
+### New Features
 
 - **Notification ownership inverted** — `NotificationController` replaces `NotificationService`.
   The controller polls the service through a state-source interface instead of receiving pushed state, and is now the sole writer of the media session metadata.
@@ -4253,7 +4271,7 @@ The CANCEL button measures and positions identically across all three.
 
 ## [1.1.1] - Aug 9, 2026
 
-### What's New
+### New Features
 
 - **Unified Playback Control**: The Play/Pause button now uses a single source of truth in MusicService, ensuring consistent behavior whether you tap the play button, use your headset controls, or interact with the notification.
   This eliminates the bug where playback would restart from the beginning instead of resuming from the paused position.
@@ -4280,7 +4298,7 @@ The CANCEL button measures and positions identically across all three.
 
 ## [1.1.0] - Aug 2, 2026
 
-### What's New
+### New Features
 
 - **Genre Loading**: Songs now display their true metadata genres from ID3 tags.
   Genres load progressively in the background, updating the playlist in real-time as metadata is extracted from your music files.
@@ -4357,7 +4375,7 @@ The CANCEL button measures and positions identically across all three.
 
 ### Known Issues
 
-- SoundTouchPlayer implementation doesn't work although the native libraries are compiled successfully during build.
+- SoundTouchPlayer implementation does not work although the native libraries are compiled successfully during build.
 
 ### System Requirements
 

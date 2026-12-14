@@ -58,6 +58,7 @@ Rules:
 8. User pause, audio-focus interruption, Bluetooth pause, and service lifecycle state remain distinct inputs to playback intent.
 9. A valid prepared or paused song is not an empty-player state.
 10. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.
+11. The startup “Just a moment” message begins only after permissions and the battery-optimization request are resolved. It ends only after the service publishes `READY`, `PAUSED`, or `PLAYING`, or explicitly completes initial restoration in the no-song `IDLE` state. An unresolved initial `IDLE` snapshot is not sufficient.
 
 ## 5. Library and storage
 
