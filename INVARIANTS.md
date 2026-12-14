@@ -50,11 +50,11 @@ Rules:
 
 1. `MusicService` is the only playback authority. UI, notification, Bluetooth, headset, and media-session actions send commands to it.
 2. MediaPlayer operations are serialized on the service's player execution context.
-3. Preparation and playback start are separate milestones. A prepared song that has not started is `READY`, not `PLAYING`.
+3. Preparation and playback start are separate milestones. A prepared song that has not started is `READY`, not `PLAYING`; a previously started song that is paused remains `PAUSED`, including when playback reaches the end of the queue.
 4. A failed incoming candidate does not create a new Loose Tracks record or remain as a temporary queue entry.
 5. A failed incoming candidate does not remove an existing library record for the same path.
 6. If an incoming candidate cannot play, the service resolves a playable target from its normal playback queue and active scope.
-7. Completion is processed once and selects its successor according to scope, repeat mode, shuffle history, and queue rules.
+7. Completion from the active player generation is handled without estimating whether the media reached its end. It selects its successor according to scope, repeat mode, shuffle history, and queue rules; a pause committed before completion handling is preserved.
 8. User pause, audio-focus interruption, Bluetooth pause, and service lifecycle state remain distinct inputs to playback intent.
 9. A valid prepared or paused song is not an empty-player state.
 10. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.

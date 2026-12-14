@@ -4,6 +4,23 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.9.4] - Dec 14, 2026
+
+### Overview
+
+Version 1.9.4 makes track completion handling reliable across playback-state updates and keeps the end-of-queue state consistent with a previously played, paused session.
+
+### Fixed
+
+- **Completion delivery:** Processes the active MediaPlayer generation's completion callback without rejecting it based on an estimated position that may lag the actual end of the track.
+- **Playback intent during completion:** Automatically starts the successor after normal playback completion while preserving a pause committed before the completion handler runs.
+- **End-of-queue state:** Keeps the completed player in `PAUSED` at position zero instead of reporting `READY`.
+
+### Preserved
+
+- Existing scope, repeat-one, repeat-all, shuffle, and successor-selection behavior.
+- MusicService ownership of playback state and the existing MediaPlayer execution path.
+
 ## [1.9.3] - Dec 14, 2026
 
 ### Overview
