@@ -38,7 +38,7 @@ The service maintains three playlist projections:
 
 ### Library management
 
-`FolderManager` uses a `MusicLibrary` instance for folder selection, folder counts, Loose Tracks, and scope-filter data. It binds to `MusicService` for the active playback scope and applies a selected scope through the service. Folder scans are coordinated by `PlaylistManager`; the Activity presents progress and refreshes its own folder view when the operation completes.
+`FolderManager` uses a `MusicLibrary` instance for folder selection, folder counts, Loose Tracks, and scope-filter data. It binds to `MusicService` for the active playback scope and applies a selected scope through the service. Folder scans are coordinated by `PlaylistManager`; its scan heartbeat also maintains the operation-owned persistent folder-sync toast while the scan is active, independently of the Folder Manager Activity lifecycle. The Activity presents progress and refreshes its own folder view when the operation completes.
 
 `PlaybackScopeDialog` receives the current scope, folder rows, and a library projection from `FolderManager`. It presents the seven scope modes and their filters. Its count uses the same `PlaybackScope.matches(Song, Set)` rule used by the service. The dialog returns the selected immutable scope through its listener; `FolderManager` submits that value to `MusicService`.
 

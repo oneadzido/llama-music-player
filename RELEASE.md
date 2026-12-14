@@ -1,13 +1,18 @@
-# Llama Music Player v1.9.0
+# Llama Music Player v1.9.1
 
-**Release date:** December 13, 2026
+**Release date:** December 14, 2026
 
 ## Overview
 
-Version 1.9.0 improves the consistency and reliability of existing playback, album-art presentation, and metadata-editing functionality.
+Version 1.9.1 keeps the folder-sync progress toast visible for the full duration of an active folder scan, including when the user leaves Folder Manager and returns to Music Player.
 
-## Improvements
+## Fixed
 
-- Improves album-art synchronization with the current song provided by MusicService, including initial presentation and Activity recreation.
-- Improves metadata update propagation so successfully saved changes are reflected in the player and playlist.
-- Improves playback-state preservation during metadata updates, retaining the current playback position and previous playing or paused state.
+- Keeps the persistent folder-sync toast alive between scan progress callbacks through the existing PlaylistManager heartbeat.
+- Uses one shared folder-sync operation identifier for the Folder Manager overlay and PlaylistManager heartbeat, so progress visibility follows the active scan rather than the Folder Manager Activity remaining in the foreground.
+
+## Preserved
+
+- Existing folder scanning, progress callbacks, completion handling, and playlist synchronization pathways.
+- Existing persistent overlay presentation and Folder Manager update controls.
+- MusicService playback authority and existing playlist, scope, and queue behavior.
