@@ -44,6 +44,7 @@ Rules:
 7. Missing or unreadable files are removed from the visible and service-owned queue projections when detected.
 8. Selecting a playlist row sends its exact path to `MusicService`; the service owns preparation and playback.
 9. An incoming song is an optional playback request. Library loading and normal playlist publication proceed independently.
+10. `PlaylistActivity` commits staged favorite changes through `MusicService` before requesting a sort, so sorting cannot restore stale favorite flags. Presence in the Current Playlist as a Grace Period Song does not imply active-scope membership or determine the song's favorite status. If removing the currently playing song leaves the scope empty, that song may finish before playback enters the empty-scope state.
 
 ## 4. Playback state
 

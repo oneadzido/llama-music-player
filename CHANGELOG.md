@@ -4,6 +4,22 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.9.2] - Dec 14, 2026
+
+### Overview
+
+Version 1.9.2 commits staged playlist favorite changes before sorting, preventing a sort from rebuilding the service playlist with outdated favorite flags.
+
+### Fixed
+
+- **Favorite state during sorting:** Flushes pending favorite changes to `MusicService` before submitting a playlist sort, ensuring the service rebuilds its playlist from the latest favorite values.
+
+### Preserved
+
+- Current and target Grace Period Songs remain eligible for playback continuity without changing their actual favorite status or active-scope membership.
+- If removing the playing song from Favorites leaves the scope empty, the current song is allowed to finish before the service enters its empty-scope state.
+- Existing favorite persistence, service-owned playlist projections, path-based playback identity, and sort execution flow.
+
 ## [1.9.1] - Dec 14, 2026
 
 ### Overview

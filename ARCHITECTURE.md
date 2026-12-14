@@ -18,6 +18,8 @@ The service maintains three playlist projections:
 - **Scoped Playlist** — Full Playlist filtered by the active `PlaybackScope`.
 - **Current Playlist** — the active queue, including current or pending grace-period songs when required to complete a transition.
 
+The current song may finish its existing playback when it leaves the active scope, including when that change leaves the scope empty. Its Grace Period retention does not change its favorite metadata or make it a member of the scoped playlist.
+
 `MusicService` derives the scoped and current projections from the full list. Song identity is path-based. A list index is meaningful only within the exact list snapshot from which it came.
 
 ### Library and persistence
@@ -34,7 +36,7 @@ The service maintains three playlist projections:
 
 `AlbumArtCarousel` consumes `PlaybackWindow` publications. It owns artwork presentation, decoding requests, gesture handling, and transition animation. It does not own playlist order or a playback index. `AlbumArtCache` shares decoded artwork between presentation surfaces.
 
-`PlaylistActivity` binds to the service and renders `getCurrentPlaylist()` as a searchable, sortable list. Selecting a row sends a path-based play request to the service. File-availability checks run away from the UI thread; detected unavailable paths are removed from the displayed list and submitted to the service for queue reconciliation.
+`PlaylistActivity` binds to the service and renders `getCurrentPlaylist()` as a searchable, sortable list. Selecting a row sends a path-based play request to the service. Favorite changes are staged locally and committed through `MusicService` before a sort is requested or the Activity pauses, so a sort cannot rebuild the service playlist from stale favorite flags. File-availability checks run away from the UI thread; detected unavailable paths are removed from the displayed list and submitted to the service for queue reconciliation.
 
 ### Library management
 

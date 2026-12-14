@@ -1,20 +1,17 @@
-# Llama Music Player v1.9.1
+# Llama Music Player v1.9.2
 
 **Release date:** December 14, 2026
 
 ## Overview
 
-Version 1.9.1 keeps the folder-sync progress toast visible for the full duration of an active folder scan, including when the user leaves Folder Manager and returns to Music Player.
+Version 1.9.2 commits staged playlist favorite changes before sorting, preventing a sort from rebuilding the service playlist with outdated favorite flags.
 
 ## Fixed
 
-- Keeps the persistent folder-sync toast alive between scan progress callbacks through the existing PlaylistManager heartbeat.
-- Removes the blocking dim-and-spinner overlay from folder updates; NavigationController continues managing navigation controls while ToastManager presents scan progress.
-- Publishes song-discovery progress through the existing BroadcastTranslator application event channel, allowing the visible Activity to keep updating the toast after the initiating Folder Manager Activity is destroyed.
+- Flushes pending favorite changes to `MusicService` before submitting a playlist sort, so the service rebuilds its playlist using the latest favorite values.
 
 ## Preserved
 
-- Existing folder scanning, progress throttling, completion handling, and playlist synchronization pathways.
-- Existing callback behavior for Folder Manager while it remains alive; application-level progress events supplement it for Activity transitions and recreation.
-- Existing persistent progress toast presentation and Folder Manager update controls; folder updates do not block the screen with OverlayManager.
-- MusicService playback authority and existing playlist, scope, and queue behavior.
+- Current and target Grace Period Songs remain eligible for playback continuity without changing their actual favorite status or active-scope membership.
+- If removing the currently playing song from Favorites leaves the scope empty, the current song is allowed to finish before the service enters its empty-scope state.
+- Existing favorite persistence, service-owned playlist projections, path-based playback identity, and sort execution flow.
