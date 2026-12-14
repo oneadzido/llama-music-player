@@ -1,20 +1,19 @@
-# Llama Music Player v1.9.5
+# Llama Music Player v1.9.6
 
 **Release date:** December 14, 2026
 
 ## Overview
 
-Version 1.9.5 keeps the visible Playlist Activity stable during library synchronization and reconciles identified storage changes against affected song records, reserving full library scans for changes that cannot be resolved or require new-file discovery.
+Version 1.9.6 keeps the cold-start player display pending until the last-song preview or an authoritative service state is available. Placeholder artwork and song information are shown only after initial restoration resolves to a no-song state.
 
-## Improved
+## Fixed
 
-- Refreshes metadata or removes an existing song by its resolved path without enumerating every selected folder.
-- Uses a rate-limited full scan when a storage notification cannot be mapped to an existing song or requires discovery of a new file.
-- Suppresses per-song discovery updates in an already-open Playlist Activity until the completed service playlist is published.
+- Prevents placeholder artwork from appearing while the initial playback window is pending.
+- Keeps placeholder title and artist text hidden while the last-song preview or service restoration is pending.
+- Shows the themed placeholder only after initial restoration resolves to an authoritative no-song state.
 
 ## Preserved
 
-- Existing database source ownership and favorite state during metadata refreshes.
-- MusicService ownership of the authoritative playlist and existing library-refresh broadcasts.
-- Existing storage-observer filtering, debounce behavior, and folder-scan progress handling.
-- Existing playlist progress reporting and service-owned playback state.
+- Existing artwork decoding, cache handoff, and initial reveal animation.
+- MusicService ownership of playback state and the authoritative playback window.
+- Existing no-song presentation for permission denial and explicit library reset.

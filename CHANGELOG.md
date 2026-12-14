@@ -4,6 +4,24 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.9.6] - Dec 14, 2026
+
+### Overview
+
+Version 1.9.6 keeps the cold-start player display in a pending state until the last-song preview or an authoritative service state is available. Placeholder artwork and song information are shown only after the player reaches its resolved no-song state.
+
+### Fixed
+
+- **Cold-start artwork:** Prevents the carousel from rendering placeholder artwork while the initial playback window is still pending, and reveals available last-song artwork or the first authoritative song through the existing reveal path.
+- **Cold-start song information:** Keeps placeholder title and artist text hidden while the last-song preview or service restoration is pending.
+- **Resolved empty state:** Shows themed artwork and song-information placeholders only after initial restoration resolves to an authoritative no-song state.
+
+### Preserved
+
+- Existing artwork decoding, cache handoff, and initial reveal animation.
+- MusicService ownership of playback state and the authoritative playback window.
+- Existing no-song presentation for permission denial and explicit library reset.
+
 ## [1.9.5] - Dec 14, 2026
 
 ### Overview
