@@ -1,18 +1,18 @@
-# Llama Music Player v1.9.4
+# Llama Music Player v1.9.5
 
 **Release date:** December 14, 2026
 
 ## Overview
 
-Version 1.9.4 makes track completion handling reliable across playback-state updates and keeps the end-of-queue state consistent with a previously played, paused session.
+Version 1.9.5 keeps the visible playlist stable during folder synchronization and refreshes it from the completed playlist published by MusicService.
 
 ## Fixed
 
-- Processes the active MediaPlayer generation's completion callback without rejecting it based on an estimated position that may lag the actual end of the track.
-- Automatically starts the successor after normal playback completion while preserving a pause committed before the completion handler runs.
-- Keeps the completed player in `PAUSED` at position zero at the end of the queue instead of reporting `READY`.
+- **Playlist synchronization display:** Suppresses individual song-discovery events from changing the visible Playlist Activity while a playlist sync is active. The existing `DISPLAY_PLAYLIST` publication refreshes the completed service-owned playlist after synchronization.
+- **Playlist consistency:** Preserves the existing search, sort, scroll-position, and current-song presentation paths by using the established service refresh rather than incrementally constructing the visible list.
 
 ## Preserved
 
-- Existing scope, repeat-one, repeat-all, shuffle, and successor-selection behavior.
-- MusicService ownership of playback state and the existing MediaPlayer execution path.
+- Song-discovery progress remains available to the existing folder-sync progress presentation.
+- NavigationController continues disabling conflicting navigation actions during playlist synchronization.
+- MusicService remains the authority for the current playlist and playback state.
