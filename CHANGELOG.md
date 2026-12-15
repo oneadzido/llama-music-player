@@ -4,6 +4,24 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.9.9] - Dec 15, 2026
+
+### Overview
+
+Version 1.9.9 makes background playlist synchronization visible to the user while preserving the existing service-owned playlist presentation.
+
+### Improved
+
+- **Background synchronization feedback:** Displays the localized “Syncing playlist” toast when playlist synchronization begins, including Folder Manager scans, silent background scans, loose-track updates, and identified storage reconciliation.
+- **Storage synchronization feedback:** Communicates storage-observer reconciliation even when it is initiated independently of Folder Manager.
+- **Metadata update feedback:** Disables the Metadata Editor's UPDATE button immediately when tapped, keeps it disabled while the write is pending or running, and restores it when the operation finishes or discovers that there are no changes to save.
+
+### Preserved
+
+- MusicService remains the authority for the active playlist and playback state.
+- PlaylistActivity continues to ignore individual library-discovery progress events and updates from the completed service playlist publication.
+- Existing folder-scan progress overlays, storage reconciliation, scan throttling, and three-tier playlist behavior.
+
 ## [1.9.8] - Dec 15, 2026
 
 ### Overview
