@@ -1,3 +1,15 @@
+## [2.0.1] - Dec 15, 2026
+
+### Fixed
+
+- **Playback Scope favorite count:** Calculates the Favorites count using MusicService's committed favorite decisions when reconciling the dialog's cached library projection, keeping it consistent with Playlist after recent favorite changes.
+- Avoids a full library scan or forced reload when refreshing the count.
+
+### Preserved
+
+- Immediate favorite commits and protection against stale playlist restoration and background synchronization results.
+- Existing playback, scope, and three-tier playlist behavior.
+
 ## [2.0.0] - Dec 15, 2026
 
 ### Overview
@@ -4514,3 +4526,7 @@ The CANCEL button measures and positions identically across all three.
 - **Minimum SDK:** Android 4.4 (API 19)
 - **Target SDK:** Android 14 (API 34)
 - **Recommended RAM:** 512 MB or higher
+
+### Playback Scope favorite count consistency
+- Playback Scope counts now overlay the latest favorite decisions committed by MusicService before evaluating the dialog's cached library projection.
+- The Favorites count therefore follows the same committed favorite values shown by Playlist, including changes made while the library cache has not yet refreshed.
