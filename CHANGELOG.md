@@ -4,6 +4,24 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.9.8] - Dec 15, 2026
+
+### Overview
+
+Version 1.9.8 keeps the seek position stable when playback is paused and keeps the elapsed and total-time labels visually synchronized with the seek bar's enabled state.
+
+### Fixed
+
+- **Pause position stability:** Stops the periodic player UI update from rewriting the seek position after the service has committed `PAUSED`. The accepted service snapshot supplies the frozen position.
+- **Stale position reads:** Invalidates in-flight MediaPlayer position reads when pause begins so an older read cannot replace the committed pause position.
+- **Disabled timer color:** Applies the seek bar's disabled color to both elapsed and total-time labels whenever seeking is unavailable.
+
+### Preserved
+
+- MusicService remains the sole authority for playback position and state.
+- Normal live progress updates continue while playback is `PLAYING`.
+- Existing seek commands, pause/resume behavior, and timer layout.
+
 ## [1.9.7] - Dec 15, 2026
 
 ### Overview

@@ -14,6 +14,8 @@ The service treats MediaPlayer's completion callback for the active generation a
 
 The service publishes immutable `PlaybackSnapshot` and `PlaybackWindow` values. A snapshot describes the service's playback state; a window describes the previous, displayed, and next song paths used by the album-art carousel. UI components consume these publications and send playback commands to the service.
 
+The accepted `PAUSED` snapshot supplies the frozen seek position. `MusicPlayer`'s periodic progress writer updates the seek bar and elapsed timer only while the snapshot is `PLAYING`; entering pause also invalidates any in-flight MediaPlayer position read so an older sample cannot replace the committed position.
+
 Normal client initialization uses the explicit `ACTION_INITIALIZE` service action. It restores the last committed, ordered full-playlist snapshot from local preferences immediately, then requests background library reconciliation; it is not misclassified as a system sticky restart. A null start intent follows the same snapshot-first restoration for process reclamation. The snapshot is a startup checkpoint, not a second authority: `MusicService` owns the live full, scoped, and current playlists and persists each committed full-playlist change. Background reconciliation validates the database-backed library and submits the resulting delta through the service, without making the visible playlist wait for that work. A readable saved song is prepared from the restored queue while reconciliation runs.
 
 The service maintains three playlist projections:

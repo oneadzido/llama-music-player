@@ -58,10 +58,11 @@ Rules:
 8. User pause, audio-focus interruption, Bluetooth pause, and service lifecycle state remain distinct inputs to playback intent.
 9. A valid prepared or paused song is not an empty-player state.
 10. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.
-11. The startup “Just a moment” message begins only after permissions and the battery-optimization request are resolved. It ends only after the service publishes `READY`, `PAUSED`, or `PLAYING`, or explicitly completes initial restoration in the no-song `IDLE` state. An unresolved initial `IDLE` snapshot is not sufficient.
-12. An explicit `ACTION_INITIALIZE` client start and a null-intent sticky restart must restore the last committed full-playlist snapshot before background library reconciliation. The snapshot is a startup checkpoint; `MusicService` remains the sole authority for live playlist state.
-13. Every committed full-playlist change, including sorting, incoming admission, and removal of unavailable files, must update the persisted playlist snapshot. A deliberate library reset must clear it.
-14. Background library reconciliation must not clear or withhold the restored playlist. It publishes the reconciled service-owned result only after the background database/filesystem work completes.
+11. The service's accepted `PAUSED` snapshot is the sole UI source for the frozen seek position. The periodic player UI writer updates position only while the service is `PLAYING`, and pause invalidates any in-flight MediaPlayer position read.
+12. The startup “Just a moment” message begins only after permissions and the battery-optimization request are resolved. It ends only after the service publishes `READY`, `PAUSED`, or `PLAYING`, or explicitly completes initial restoration in the no-song `IDLE` state. An unresolved initial `IDLE` snapshot is not sufficient.
+13. An explicit `ACTION_INITIALIZE` client start and a null-intent sticky restart must restore the last committed full-playlist snapshot before background library reconciliation. The snapshot is a startup checkpoint; `MusicService` remains the sole authority for live playlist state.
+14. Every committed full-playlist change, including sorting, incoming admission, and removal of unavailable files, must update the persisted playlist snapshot. A deliberate library reset must clear it.
+15. Background library reconciliation must not clear or withhold the restored playlist. It publishes the reconciled service-owned result only after the background database/filesystem work completes.
 
 ## 5. Library and storage
 
