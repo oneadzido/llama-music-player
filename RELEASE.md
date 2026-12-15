@@ -1,19 +1,18 @@
-# Llama Music Player v1.9.9
+# Llama Music Player v2.0.0
 
 **Release date:** December 15, 2026
 
 ## Overview
 
-Version 1.9.9 makes background playlist synchronization visible to the user while preserving the existing service-owned playlist presentation.
+Version 2.0.0 commits pending playlist favorite selections before a newly tapped song can begin a playback transition, preventing the transition from rebuilding the playlist with stale favorite values.
 
-## Improved
+## Fixed
 
-- Displays the localized “Syncing playlist” toast when playlist synchronization begins, including Folder Manager scans, silent background scans, loose-track updates, and identified storage reconciliation.
-- Communicates storage-observer reconciliation even when it is initiated independently of Folder Manager.
-- Disables the Metadata Editor UPDATE button immediately on tap and keeps it disabled through the write, restoring it after completion or when no changes are present.
+- Commits staged favorite changes to `MusicService` before requesting playback of the next song from Playlist Activity.
+- If the service binding is not ready when a song is tapped, defers that song request until the service is connected and the pending favorites have been committed.
 
 ## Preserved
 
-- MusicService remains the authority for the active playlist and playback state.
-- PlaylistActivity ignores individual library-discovery progress events and updates from the completed service playlist publication.
-- Existing folder-scan progress overlays, storage reconciliation, scan throttling, and three-tier playlist behavior.
+- MusicService remains the authority for favorite state, playlist membership, and playback transitions.
+- Favorite changes remain batched, and persistence continues through the existing database worker.
+- Existing playlist scope, grace-period, sorting, and playback behavior.

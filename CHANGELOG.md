@@ -4,6 +4,22 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.0.0] - Dec 15, 2026
+
+### Overview
+
+Version 2.0.0 commits pending playlist favorite selections before a newly tapped song can begin a playback transition, preventing the transition from rebuilding the playlist with stale favorite values.
+
+### Fixed
+
+- **Favorites before song selection:** Commits staged favorite changes to `MusicService` before requesting playback of the next song from Playlist Activity. If the service binding is not ready, the song request waits until the favorites are committed.
+
+### Preserved
+
+- MusicService remains the authority for favorite state, playlist membership, and playback transitions.
+- Favorite changes remain batched, and persistence continues through the existing database worker.
+- Existing playlist scope, grace-period, sorting, and playback behavior.
+
 ## [1.9.9] - Dec 15, 2026
 
 ### Overview
