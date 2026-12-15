@@ -59,9 +59,9 @@ Rules:
 9. A valid prepared or paused song is not an empty-player state.
 10. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.
 11. The startup “Just a moment” message begins only after permissions and the battery-optimization request are resolved. It ends only after the service publishes `READY`, `PAUSED`, or `PLAYING`, or explicitly completes initial restoration in the no-song `IDLE` state. An unresolved initial `IDLE` snapshot is not sufficient.
-12. An explicit `ACTION_INITIALIZE` client start is not a sticky restart, but it must restore the persisted last song and request database-backed playlist restoration. A null start intent remains the system sticky-restart signal and also restores persisted playback state.
-13. If a client binds while the service queue is empty, `onBind()` must request restoration of the existing database-backed playlist even when the saved-song file exists. File existence alone does not prove that the in-memory queue has been reconstructed.
-14. Normal startup restoration must not depend on a full selected-folder scan to repopulate an already persisted playlist. The saved song may be prepared immediately while the database-backed full queue is restored asynchronously.
+12. An explicit `ACTION_INITIALIZE` client start and a null-intent sticky restart must restore the last committed full-playlist snapshot before background library reconciliation. The snapshot is a startup checkpoint; `MusicService` remains the sole authority for live playlist state.
+13. Every committed full-playlist change, including sorting, incoming admission, and removal of unavailable files, must update the persisted playlist snapshot. A deliberate library reset must clear it.
+14. Background library reconciliation must not clear or withhold the restored playlist. It publishes the reconciled service-owned result only after the background database/filesystem work completes.
 
 ## 5. Library and storage
 
