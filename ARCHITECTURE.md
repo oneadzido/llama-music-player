@@ -14,6 +14,8 @@ The service treats MediaPlayer's completion callback for the active generation a
 
 The service publishes immutable `PlaybackSnapshot` and `PlaybackWindow` values. A snapshot describes the service's playback state; a window describes the previous, displayed, and next song paths used by the album-art carousel. UI components consume these publications and send playback commands to the service.
 
+Normal client initialization uses the explicit `ACTION_INITIALIZE` service action. It is not treated as a system sticky restart and does not initiate persisted-notification restoration. A null start intent is the system sticky-restart signal; that path restores the persisted notification state. This distinction keeps ordinary Activity startup separate from recovery after process reclamation.
+
 The service maintains three playlist projections:
 
 - **Full Playlist** — the service's ordered library view.
@@ -36,11 +38,15 @@ The current song may finish its existing playback when it leaves the active scop
 
 `MusicPlayer` binds to `MusicService`, accepts playback snapshots, and renders the current player state. Its transport controls, seek bar, repeat and shuffle controls, favorite action, and incoming-file handoff all communicate with the service.
 
+For a change of current song, transport and seek state may reflect the latest accepted service snapshot immediately, but the title and artist remain associated with the outgoing display until the carousel settles on the matching `PlaybackWindow`. The carousel retains the outgoing artwork while the incoming path is being decoded. It starts the reveal or swipe commit only after that path has a final artwork result: a decoded bitmap, or a completed decode confirming that no usable artwork is available. There is no elapsed-time fallback that reveals a placeholder while decoding is still pending. The final fallback artwork and matching song information are presented together.
+
 At startup, `MusicPlayer` waits until runtime permissions and the battery-optimization request are resolved before starting player restoration and displaying the persistent “Just a moment” message. The message remains active until `MusicService` publishes a prepared or active playback state (`READY`, `PAUSED`, or `PLAYING`), or explicitly reports that initial restoration completed with no song. The service's initial unresolved `IDLE` state is not treated as completion.
 
-`AlbumArtCarousel` consumes `PlaybackWindow` publications. It owns artwork presentation, decoding requests, gesture handling, and transition animation. It does not own playlist order or a playback index. `AlbumArtCache` shares decoded artwork between presentation surfaces.
+`AlbumArtCarousel` consumes `PlaybackWindow` publications. It owns artwork presentation, decoding requests, gesture handling, and transition animation. Unresolved destination artwork gates both automatic reveals and user-initiated swipe commits; a pending commit retains its intended direction and dispatches the playback request after the artwork result is available. It does not own playlist order or a playback index. `AlbumArtCache` shares decoded artwork between presentation surfaces.
 
-`PlaylistActivity` binds to the service and renders `getCurrentPlaylist()` as a searchable, sortable list. Selecting a row sends a path-based play request to the service. Favorite changes are staged locally and committed through `MusicService` before a sort is requested or the Activity pauses, so a sort cannot rebuild the service playlist from stale favorite flags. File-availability checks run away from the UI thread; detected unavailable paths are removed from the displayed list and submitted to the service for queue reconciliation.
+`NotificationController` applies notification and media-session state as a coherent snapshot. When the current song path changes, it retains the previously committed metadata, artwork, and transport state until the new snapshot reports a final artwork result. A final result may contain a bitmap or confirm that no usable artwork exists; only then is the new song state published. An authoritative no-song service state may clear the notification.
+
+`PlaylistActivity` binds to the service and renders `getCurrentPlaylist()` as a searchable, sortable list. Selecting a row sends a path-based play request to the service. Library discovery progress is not a playlist snapshot and does not insert individual discovered songs into this list; the visible queue changes from the completed service playlist publication (`DISPLAY_PLAYLIST`). Favorite changes are staged locally and committed through `MusicService` before a sort is requested or the Activity pauses, so a sort cannot rebuild the service playlist from stale favorite flags. File-availability checks run away from the UI thread; detected unavailable paths are removed from the displayed list and submitted to the service for queue reconciliation.
 
 ### Library management
 

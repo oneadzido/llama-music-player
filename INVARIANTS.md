@@ -59,6 +59,7 @@ Rules:
 9. A valid prepared or paused song is not an empty-player state.
 10. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.
 11. The startup “Just a moment” message begins only after permissions and the battery-optimization request are resolved. It ends only after the service publishes `READY`, `PAUSED`, or `PLAYING`, or explicitly completes initial restoration in the no-song `IDLE` state. An unresolved initial `IDLE` snapshot is not sufficient.
+12. An explicit `ACTION_INITIALIZE` client start is not a sticky restart. Persisted-notification restoration is entered only for the system's null start intent, not for an ordinary actionless or initialization start.
 
 ## 5. Library and storage
 
@@ -92,6 +93,11 @@ Rules:
 6. Theme and language changes do not alter playback identity, queue, or play state.
 7. Routine Activity recreation reuses valid cached artwork for the same song.
 8. The carousel renders the service's window and does not maintain its own playlist or authoritative index.
+9. When the current song path changes, the carousel retains the outgoing artwork until the incoming path reaches a final decode result. A decoded bitmap permits the artwork transition; a completed decode with no usable bitmap permits the final placeholder. A timeout must never substitute for artwork completion.
+10. A user-initiated swipe commit waits for unresolved destination artwork before beginning the commit animation or dispatching its playback request. The intended direction and request are retained while waiting.
+11. For a song change, `MusicPlayer` commits title and artist on the settle frame for the matching carousel window. Transport and seek state may update immediately from the latest accepted service snapshot. Same-song metadata-only updates may commit text immediately.
+12. For a changed song path, `NotificationController` retains the previous complete notification and media-session state until the new artwork lookup reaches a final result. New metadata and artwork are published together; an authoritative no-song state may clear the notification.
+13. Library discovery progress is not an authoritative playlist snapshot. `PlaylistActivity` does not add discovered songs individually and changes its queue from the completed service playlist publication.
 
 ## 8. Async work and lifecycle
 

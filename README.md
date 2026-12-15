@@ -26,6 +26,7 @@ Playback runs through a dedicated service, while focused screens give you access
   You can control playback from the notification and the lock screen.
 - **Multiple playback controls:** Control playback from the player, the notification, headset buttons, and supported media actions.
 - **Album-art gestures:** Swipe left or right across the artwork to change tracks, swipe up or down in the centre to play or pause, and swipe up or down along the edge to raise or lower the volume.
+- **Synchronized track presentation:** During a track change, the current artwork and song information remain together until the next track's artwork is ready; a final no-art result uses the themed placeholder with that track's information.
 - **Pitch and speed:** Adjust pitch from −6.0 to +6.0 semitones and playback speed from 0.50× to 1.50×.
 - **10-band equalizer:** Shape audio with 60 presets, including a customizable preset, plus bass boost and surround controls.
 - **Audio-focus handling:** Playback responds to calls and other audio interruptions by pausing, resuming, or ducking as appropriate.

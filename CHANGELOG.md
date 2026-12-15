@@ -8,17 +8,21 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 1.9.7 prevents the notification from presenting temporary placeholders while the service is still restoring playback state and strengthens notification reconciliation against stale updates.
+Version 1.9.7 separates normal service initialization from sticky-restart restoration, prevents library discovery progress from appearing as incremental playlist population, and keeps notification and player song presentation synchronized with final artwork resolution.
 
 ### Fixed
 
-- **Notification restoration:** Retains the last committed notification content while initial playback restoration remains unresolved, rather than treating an intermediate idle snapshot as an authoritative empty-player state.
-- **Notification synchronization:** Rejects stale notification updates and obtains the rendered snapshot from the service's current playback state.
+- **Service initialization:** Gives normal client startup an explicit `ACTION_INITIALIZE` action. Only the system's null-intent sticky restart enters persisted-notification restoration, avoiding the unnecessary restoration/full-library progress path during ordinary launch.
+- **Playlist presentation:** Stops `PlaylistActivity` from inserting individual songs received through library-discovery progress. The visible queue changes from the completed service playlist publication.
+- **Notification artwork synchronization:** Retains the previous complete notification and media-session state while artwork for a changed song path is unresolved. The new metadata, artwork, and transport state are committed together after a final artwork result.
+- **Player artwork synchronization:** Keeps outgoing artwork visible during automatic track transitions and waits for destination artwork before beginning a user swipe commit. Title and artist commit on the settle frame for the matching playback window.
+- **Final no-art handling:** Shows the themed fallback artwork with the matching song information only after decoding has completed and confirmed that no usable artwork is available. A timeout no longer reveals an unresolved placeholder.
 
 ### Preserved
 
 - MusicService remains the sole authority for playback state.
-- Existing transition-pending handling and notification playback controls.
+- Genuine sticky-restart restoration, explicit Bluetooth resume behavior, and notification playback controls.
+- Existing playback snapshot ownership, queue and scope behavior, and carousel transition model.
 
 ## [1.9.6] - Dec 14, 2026
 
