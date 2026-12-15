@@ -1,19 +1,17 @@
-# Llama Music Player v1.9.6
+# Llama Music Player v1.9.7
 
-**Release date:** December 14, 2026
+**Release date:** December 15, 2026
 
 ## Overview
 
-Version 1.9.6 keeps the cold-start player display pending until the last-song preview or an authoritative service state is available. Placeholder artwork and song information are shown only after initial restoration resolves to a no-song state.
+Version 1.9.7 prevents the notification from presenting temporary placeholders while the service is still restoring playback state and strengthens notification reconciliation against stale updates.
 
 ## Fixed
 
-- Prevents placeholder artwork from appearing while the initial playback window is pending.
-- Keeps placeholder title and artist text hidden while the last-song preview or service restoration is pending.
-- Shows the themed placeholder only after initial restoration resolves to an authoritative no-song state.
+- Retains the last committed notification content while initial playback restoration remains unresolved, rather than treating an intermediate idle snapshot as an authoritative empty-player state.
+- Rejects stale notification updates and obtains the rendered snapshot from the service's current playback state.
 
 ## Preserved
 
-- Existing artwork decoding, cache handoff, and initial reveal animation.
-- MusicService ownership of playback state and the authoritative playback window.
-- Existing no-song presentation for permission denial and explicit library reset.
+- MusicService remains the sole authority for playback state.
+- Existing transition-pending handling and notification playback controls.

@@ -4,6 +4,22 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [1.9.7] - Dec 15, 2026
+
+### Overview
+
+Version 1.9.7 prevents the notification from presenting temporary placeholders while the service is still restoring playback state and strengthens notification reconciliation against stale updates.
+
+### Fixed
+
+- **Notification restoration:** Retains the last committed notification content while initial playback restoration remains unresolved, rather than treating an intermediate idle snapshot as an authoritative empty-player state.
+- **Notification synchronization:** Rejects stale notification updates and obtains the rendered snapshot from the service's current playback state.
+
+### Preserved
+
+- MusicService remains the sole authority for playback state.
+- Existing transition-pending handling and notification playback controls.
+
 ## [1.9.6] - Dec 14, 2026
 
 ### Overview
