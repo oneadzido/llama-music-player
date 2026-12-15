@@ -1,13 +1,25 @@
+# Changelog
+
+All notable changes to Llama Music Player are documented in this file.
+
+Current technical specifications, installation, and usage are documented in the [README](README.md).
+
 ## [2.0.1] - Dec 15, 2026
+
+### Overview
+
+Version 2.0.1 keeps playback-scope song counts aligned with the service-owned full playlist and commits playlist favorite changes immediately.
 
 ### Fixed
 
-- **Playback Scope favorite count:** Calculates the Favorites count using MusicService's committed favorite decisions when reconciling the dialog's cached library projection, keeping it consistent with Playlist after recent favorite changes.
-- Avoids a full library scan or forced reload when refreshing the count.
+- **Playback-scope count consistency:** Counts each draft scope against a snapshot of MusicService's full playlist rather than the independently refreshed MusicLibrary cache, so songs already removed through unavailable-file reconciliation are not counted again.
+- **Favorite count consistency:** Uses the service's committed favorite values in the playlist snapshot used by the scope dialog.
 
 ### Preserved
 
-- Immediate favorite commits and protection against stale playlist restoration and background synchronization results.
+- MusicService remains the authority for playlist membership and favorite state.
+- Scope counts are calculated against the full playlist, not only the currently selected scope.
+- Existing genre, artist, album, folder, and loose-track filter enumeration remains backed by MusicLibrary.
 - Existing playback, scope, and three-tier playlist behavior.
 
 ## [2.0.0] - Dec 15, 2026
@@ -29,12 +41,6 @@ Version 2.0.0 commits playlist favorite changes immediately and protects them fr
 - MusicService remains the authority for playlist and favorite state.
 - Favorite database writes remain targeted and transactional; no full library scan is introduced.
 - Existing playback, scope, and three-tier playlist behavior.
-
-# Changelog
-
-All notable changes to Llama Music Player are documented in this file.
-
-Current technical specifications, installation, and usage are documented in the [README](README.md).
 
 ## [1.9.9] - Dec 15, 2026
 
@@ -4526,7 +4532,3 @@ The CANCEL button measures and positions identically across all three.
 - **Minimum SDK:** Android 4.4 (API 19)
 - **Target SDK:** Android 14 (API 34)
 - **Recommended RAM:** 512 MB or higher
-
-### Playback Scope favorite count consistency
-- Playback Scope counts now overlay the latest favorite decisions committed by MusicService before evaluating the dialog's cached library projection.
-- The Favorites count therefore follows the same committed favorite values shown by Playlist, including changes made while the library cache has not yet refreshed.
