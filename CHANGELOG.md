@@ -8,11 +8,12 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 1.9.7 separates normal service initialization from sticky-restart restoration, prevents library discovery progress from appearing as incremental playlist population, and keeps notification and player song presentation synchronized with final artwork resolution.
+Version 1.9.7 restores the last song and the existing database-backed playlist during normal startup without requiring a full folder scan, prevents library discovery progress from appearing as incremental playlist population, and keeps notification and player song presentation synchronized with final artwork resolution.
 
 ### Fixed
 
-- **Service initialization:** Gives normal client startup an explicit `ACTION_INITIALIZE` action. Only the system's null-intent sticky restart enters persisted-notification restoration, avoiding the unnecessary restoration/full-library progress path during ordinary launch.
+- **Service initialization:** Gives normal client startup an explicit `ACTION_INITIALIZE` action that restores the saved song and requests the existing database-backed playlist. The system's null-intent sticky restart remains distinguishable from ordinary client startup.
+- **Fast playlist restoration:** Rebuilds an empty service queue from persisted song records whenever the player binds, even if the saved-song file exists. The saved song can be prepared immediately while the full queue is restored asynchronously, without waiting for a selected-folder rescan.
 - **Playlist presentation:** Stops `PlaylistActivity` from inserting individual songs received through library-discovery progress. The visible queue changes from the completed service playlist publication.
 - **Notification artwork synchronization:** Retains the previous complete notification and media-session state while artwork for a changed song path is unresolved. The new metadata, artwork, and transport state are committed together after a final artwork result.
 - **Player artwork synchronization:** Keeps outgoing artwork visible during automatic track transitions and waits for destination artwork before beginning a user swipe commit. Title and artist commit on the settle frame for the matching playback window.
