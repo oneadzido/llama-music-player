@@ -12,6 +12,7 @@ Version 1.9.8 keeps the seek position stable when playback is paused and keeps t
 
 ### Fixed
 
+- **Stale pause redraw:** Removes the immediate transport refresh after a play/pause request. The player waits for the service's authoritative publication instead of briefly rendering the previous `PLAYING` snapshot after Pause.
 - **Pause position stability:** Stops the periodic player UI update from rewriting the seek position after the service has committed `PAUSED`. The accepted service snapshot supplies the frozen position.
 - **Stale position reads:** Invalidates in-flight MediaPlayer position reads when pause begins so an older read cannot replace the committed pause position.
 - **Disabled timer color:** Applies the seek bar's disabled color to both elapsed and total-time labels whenever seeking is unavailable.
