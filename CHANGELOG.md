@@ -1,3 +1,24 @@
+# Changelog
+
+All notable changes to Llama Music Player are documented in this file.
+
+Current technical specifications, installation, and usage are documented in the [README](README.md).
+
+## [2.0.5] - Dec 16, 2026
+
+### Overview
+
+Version 2.0.5 ensures playback-scope selection displays its confirmation message reliably after the scope has been applied.
+
+### Fixed
+
+- **Playback-scope confirmation:** Shows the localized confirmation toast using ToastManager's currently resumed activity instead of relying on the dialog's wrapped context being an `Activity`.
+
+### Preserved
+
+- Existing scope commit timing, selection behavior, dialog dismissal, and the 2-second normal toast duration.
+- MusicService remains the authority for playlist membership, favorite state, and playback.
+
 ## [2.0.4] - Dec 16, 2026
 
 ### Overview
@@ -17,11 +38,6 @@ Version 2.0.4 refines transient-message timing so brief confirmations remain con
 - Existing sort, playback-scope, repeat, shuffle, and metadata-editing behavior.
 - MusicService remains the authority for playlist membership, favorite state, and playback.
 
-# Changelog
-
-All notable changes to Llama Music Player are documented in this file.
-
-Current technical specifications, installation, and usage are documented in the [README](README.md).
 
 ## [2.0.3] - Dec 16, 2026
 
