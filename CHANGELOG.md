@@ -4,23 +4,23 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
-## [2.0.1] - Dec 15, 2026
+## [2.0.1] - Dec 16, 2026
 
 ### Overview
 
-Version 2.0.1 keeps playback-scope song counts aligned with the service-owned full playlist and commits playlist favorite changes immediately.
+Version 2.0.1 keeps playback-scope song counts aligned with the service-owned full playlist and the service’s committed favorite state.
 
 ### Fixed
 
-- **Playback-scope count consistency:** Counts each draft scope against a snapshot of MusicService's full playlist rather than the independently refreshed MusicLibrary cache, so songs already removed through unavailable-file reconciliation are not counted again.
-- **Favorite count consistency:** Uses the service's committed favorite values in the playlist snapshot used by the scope dialog.
+- **Playback-scope count consistency:** Counts each draft scope against a snapshot of MusicService’s full playlist rather than the independently refreshed MusicLibrary cache, preventing entries already removed through unavailable-file reconciliation from being counted again.
+- **Favorite count consistency:** Uses the service’s committed favorite values when calculating the scope dialog’s counts.
 
 ### Preserved
 
 - MusicService remains the authority for playlist membership and favorite state.
 - Scope counts are calculated against the full playlist, not only the currently selected scope.
 - Existing genre, artist, album, folder, and loose-track filter enumeration remains backed by MusicLibrary.
-- Existing playback, scope, and three-tier playlist behavior.
+
 
 ## [2.0.0] - Dec 15, 2026
 
@@ -41,6 +41,7 @@ Version 2.0.0 commits playlist favorite changes immediately and protects them fr
 - MusicService remains the authority for playlist and favorite state.
 - Favorite database writes remain targeted and transactional; no full library scan is introduced.
 - Existing playback, scope, and three-tier playlist behavior.
+
 
 ## [1.9.9] - Dec 15, 2026
 
@@ -4532,3 +4533,22 @@ The CANCEL button measures and positions identically across all three.
 - **Minimum SDK:** Android 4.4 (API 19)
 - **Target SDK:** Android 14 (API 34)
 - **Recommended RAM:** 512 MB or higher
+
+### Overview
+
+Version 2.0.0 commits playlist favorite changes immediately and protects them from stale playlist restoration and background synchronization results.
+
+### Fixed
+
+- Commits each favorite toggle directly to MusicService instead of staging changes in PlaylistActivity until pause or sorting.
+- Routes every favorite tap through an explicit service command, preserving command order with subsequent playback requests.
+- Preserves the service's latest committed favorite values when a previously assembled playlist scan or restoration result is published.
+- Retains favorite decisions received before playlist rows are restored, then applies them as the service publishes the playlist.
+- Updates the service-owned full, scoped, and current playlists immediately, saves the playlist snapshot, and persists favorite values through the existing database worker.
+
+### Preserved
+
+- MusicService remains the authority for playlist and favorite state.
+- Favorite database writes remain targeted and transactional; no full library scan is introduced.
+- Existing playback, scope, and three-tier playlist behavior.
+
