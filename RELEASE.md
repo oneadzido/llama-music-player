@@ -1,18 +1,18 @@
-# Llama Music Player v2.0.2
+# Llama Music Player v2.0.3
 
 **Release date:** December 16, 2026
 
 ## Overview
 
-Version 2.0.2 makes the initial startup playlist restoration visible until the refreshed playlist has been published.
+Version 2.0.3 preserves the user's playlist position when changing a song's favorite state.
 
 ## Improved
 
-- **Initial playlist restoration feedback:** Displays the persistent, localized “Syncing playlist” overlay while MusicService reads and publishes the initial library playlist.
-- **Completion handling:** Hides the restoration overlay after playlist publication, or when the refresh fails, is superseded, or cannot be scheduled.
+- **Favorite interaction scroll stability:** Keeps the same visible song and its pixel offset in place when a favorite change causes playlist membership or ordering to change.
+- **Playback focus coordination:** Prevents automatic current-song focusing from overriding the user's playlist position during the favorite update, while allowing normal automatic focus to resume afterward.
 
 ## Preserved
 
-- MusicService remains the authority for playlist membership and playback state.
-- The saved playlist snapshot and last-song restoration remain available immediately while background library reconciliation runs.
-- Existing folder synchronization, progress overlays, and three-tier playlist behavior.
+- Favorite changes are committed immediately through MusicService.
+- MusicService remains the authority for playlist membership, favorite state, and playback.
+- Existing playlist sorting, playback-scope behavior, and user-initiated scrolling.
