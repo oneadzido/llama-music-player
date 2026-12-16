@@ -87,7 +87,7 @@
 #      was actually signed with.
 #
 # @author Richard Korbla Adzido
-# @version 1.8.9
+# @version 2.0.8
 # @since 1.0.0
 # ============================================================================
 
@@ -519,7 +519,7 @@ jobs:
     # ========================================================================
     - name: Restore Gradle cache
       if: github.event.inputs.use_cache == 'true'
-      uses: actions/cache@v4
+      uses: actions/cache@v5
       with:
         path: |
           ~/.gradle/caches
