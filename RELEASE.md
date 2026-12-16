@@ -1,18 +1,18 @@
-# Llama Music Player v2.0.1
+# Llama Music Player v2.0.2
 
 **Release date:** December 16, 2026
 
 ## Overview
 
-Version 2.0.1 keeps playback-scope song counts aligned with the service-owned full playlist and the service's committed favorite state.
+Version 2.0.2 makes the initial startup playlist restoration visible until the refreshed playlist has been published.
 
-## Fixed
+## Improved
 
-- **Playback-scope count consistency:** Calculates each draft scope against a snapshot of MusicService's full playlist rather than the independently refreshed MusicLibrary cache, preventing entries already removed through unavailable-file reconciliation from being counted again.
-- **Favorite count consistency:** Uses the service's committed favorite values when calculating the scope dialog's counts.
+- **Initial playlist restoration feedback:** Displays the persistent, localized “Syncing playlist” overlay while MusicService reads and publishes the initial library playlist.
+- **Completion handling:** Hides the restoration overlay after playlist publication, or when the refresh fails, is superseded, or cannot be scheduled.
 
 ## Preserved
 
-- MusicService remains the authority for playlist membership and favorite state.
-- Scope counts are calculated against the full playlist, not only the currently selected scope.
-- Existing genre, artist, album, folder, and loose-track filter enumeration remains backed by MusicLibrary.
+- MusicService remains the authority for playlist membership and playback state.
+- The saved playlist snapshot and last-song restoration remain available immediately while background library reconciliation runs.
+- Existing folder synchronization, progress overlays, and three-tier playlist behavior.
