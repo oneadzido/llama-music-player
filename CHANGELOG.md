@@ -4,6 +4,22 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.0.6] - Dec 16, 2026
+
+### Overview
+
+Version 2.0.6 ensures the initial playlist-sync message follows the language selected in the app, keeping startup feedback consistent across supported locales.
+
+### Fixed
+
+- **Initial playlist-sync localization:** Resolves the startup “Syncing playlist” overlay message through LanguageManager's selected app locale rather than the service's system-locale resources.
+
+### Preserved
+
+- Existing startup restoration timing, overlay ownership, and completion/failure dismissal paths.
+- MusicService remains the authority for playlist membership and playback state.
+
+
 ## [2.0.5] - Dec 16, 2026
 
 ### Overview

@@ -1,12 +1,12 @@
-# Llama Music Player v2.0.5
+# Llama Music Player v2.0.6
 
 **Release date:** December 16, 2026
 
 ## Fixed
 
-- **Playback-scope confirmation:** Displays the localized scope-applied toast through ToastManager's currently resumed activity, avoiding a failed Activity type check on the dialog's wrapped context.
+- **Initial playlist-sync localization:** Resolves the startup “Syncing playlist” overlay message through LanguageManager's currently selected app locale instead of the service's system-locale resources.
 
 ## Preserved
 
-- Scope application, commit timing, dismissal behavior, and the 2-second normal toast duration.
-- MusicService remains the authority for playlist membership, favorite state, and playback.
+- The initial playlist restoration overlay remains visible for the same operation lifecycle and is dismissed through the existing completion and failure paths.
+- MusicService remains the authority for playlist membership and playback state.
