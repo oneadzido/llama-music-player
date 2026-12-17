@@ -4,6 +4,29 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.1.0] - Dec 17, 2026
+
+### Overview
+
+Version 2.1.0 expands the interface palette to sixty carefully separated colours, refines the sixty equalizer presets, and makes playlist updates follow real queue changes rather than every playback publication.
+
+### Fixed
+
+- **Equalizer tuning:** Refines all sixty ten-band profiles around the standard 31.5 Hz–16 kHz octave-centre range. Curves are level-centred and kept within ±3 dB, Ambient has its own profile, and Custom and Zero remain available.
+- **Cross-device equalizer mapping:** Preset curves are interpolated logarithmically onto the centre frequencies reported by each device, so equalizers with fewer or differently spaced bands receive the intended tonal shape.
+- **Preset localization:** Verifies all sixty preset labels across the sixteen supported languages, with complete, unique labels in every locale.
+- **Theme palette:** Introduces sixty distinct vivid, muted, white, and neutral colours. Royal Llama `#AC8B56` is the default and matches the app's warm-gold identity. Existing saved theme colours migrate to their closest new palette entries.
+- **Playlist refresh behavior:** Separates the service's queue revision from its frequent playback snapshot revision. Track transitions update the highlighted row; membership or order changes trigger a full list refresh.
+- **Folder-sync presentation:** Marks the playlist refresh as pending before Folder Manager's delayed save step and replaces the visible list once the completed service queue is available, rather than showing discovery progress as individual playlist rows.
+- **Metadata editor feedback:** Uses the normal two-second duration for both no-change messages.
+
+### Preserved
+
+- All sixty equalizer preset indices and localized labels remain aligned; saved preset selections remain compatible. Custom band settings are retained, and Zero remains the exact flat profile.
+- The full library read and saved three-tier playlist snapshot remain in place. The last session's playlist is restored first and reconciled after background library work completes.
+- `MusicService` remains the authority for playback, playlist membership, scope, and ordering. Metadata edits continue to update only the affected song without a full library scan.
+- Existing playback lifecycle, artwork handoff, and notification state ownership remain unchanged.
+
 ## [2.0.8] - Dec 16, 2026
 
 ### Overview

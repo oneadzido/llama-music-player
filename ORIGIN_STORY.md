@@ -21,7 +21,7 @@ Hand him a blank editor and ask for a music player, and his fingers hover over t
 And yet, Llama Music Player exists.
 It plays music.
 It edits metadata, manages folders, and runs on Android with no tracking, no analytics, no ads.
-It has a full equalizer with sixty presets, a dark surface, with thirty-two theme colours painting its elements, and a metadata editor that lets users update ID3 tags and album art.
+It has a full equalizer with sixty presets, a dark surface, with sixty theme colours painting its elements, and a metadata editor that lets users update ID3 tags and album art.
 
 How does someone who cannot write code build a music player?
 
@@ -256,3 +256,4 @@ He built with the tools he had, learned along the way, and turned his vision int
 ---
 
 *End of Origin Story*
+ory*

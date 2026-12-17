@@ -1,16 +1,21 @@
-# Llama Music Player v2.0.8
+# Llama Music Player v2.1.0
 
-**Release date:** December 16, 2026
+**Release date:** December 17, 2026  
 
 ## Overview
 
-Version 2.0.8 aligns the Home return confirmation window with the 2-second message shown to the user, keeping the second-tap gesture available for the full duration of its instruction.
+Version 2.1.0 brings a broader, carefully balanced interface palette, more considered equalizer profiles, and smoother playlist updates.
 
-## Fixed
+## Fixed and improved
 
-- **Home return confirmation timing:** Extends the second-tap confirmation window from 1000 ms to 2000 ms to match `ToastManager.LENGTH_NORMAL` and the visible “Tap again to return home” message.
+- Sixty distinct theme colours, including vivid, muted, white, and neutral choices. Royal Llama `#AC8B56` is the default.
+- Sixty level-centred equalizer presets, kept within ±3 dB, localized across sixteen languages and mapped by frequency to each device's supported bands.
+- Ambient now has a distinct profile; Custom and Zero remain available.
+- Playlist transitions update the current-row highlight without rebuilding the full list. Actual queue changes trigger the refresh, and folder synchronization publishes the completed list as one update.
+- Metadata editor no-change messages use the normal two-second duration.
 
 ## Preserved
 
-- The Home button's existing two-tap confirmation flow, visual states, cancellation behavior, and confirmed return delay.
-- Existing toast presentation and localization.
+- Saved three-tier playlist restoration before background library reconciliation.
+- MusicService ownership of playback and playlist state.
+- Existing custom equalizer settings and preset index compatibility.

@@ -45,6 +45,8 @@ Rules:
 8. Selecting a playlist row sends its exact path to `MusicService`; the service owns preparation and playback.
 9. An incoming song is an optional playback request. Library loading and normal playlist publication proceed independently.
 10. `PlaylistActivity` commits staged favorite changes through `MusicService` before requesting a sort, so sorting cannot restore stale favorite flags. Presence in the Current Playlist as a Grace Period Song does not imply active-scope membership or determine the song's favorite status. If removing the currently playing song leaves the scope empty, that song may finish before playback enters the empty-scope state.
+11. Playback snapshot revision and playlist revision are separate. A playback transition that preserves Current Playlist membership and order updates the selected row without rebuilding the list; a membership or order change advances the playlist revision.
+12. During library synchronization, `PlaylistActivity` defers queue-revision refreshes until the completed service playlist is published. Discovery progress is never rendered as incremental playlist membership.
 
 ## 4. Playback state
 
