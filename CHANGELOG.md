@@ -4,6 +4,17 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.1.1] - Dec 17, 2026
+
+### Overview
+
+Version 2.1.1 completes language-appropriate Title Case for theme names and equalizer presets, and localizes the LLAMA interface label and ABOUT LLAMA dialog title across supported languages. The official app name in the credits remains unchanged.
+
+### Improved
+
+- **Localized naming:** Applies each language’s natural title capitalization, keeping short connective words lowercase where appropriate.
+- **LLAMA interface text:** Localizes the player label and credits-dialog title while preserving the official app name, Llama Music Player.
+
 ## [2.1.0] - Dec 17, 2026
 
 ### Overview

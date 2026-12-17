@@ -1,21 +1,13 @@
-# Llama Music Player v2.1.0
+# Llama Music Player v2.1.1
 
-**Release date:** December 17, 2026  
+**Release date:** December 17, 2026
 
 ## Overview
 
-Version 2.1.0 brings a broader, carefully balanced interface palette, more considered equalizer profiles, and smoother playlist updates.
+Version 2.1.1 completes language-appropriate Title Case for theme names and equalizer presets, and localizes the LLAMA interface label and ABOUT LLAMA dialog title across all supported languages. The official app name in the credits remains unchanged.
 
-## Fixed and improved
+## Localization
 
-- Sixty theme colours: 48 Spectrum colours, 9 Deep selections, and 2 Neutrals, with Royal Llama `#B08F50` as the default.
-- Sixty level-centred equalizer presets, kept within ±3 dB, localized across sixteen languages and mapped by frequency to each device's supported bands.
-- Ambient now has a distinct profile; Custom and Zero remain available.
-- Playlist transitions update the current-row highlight without rebuilding the full list. Actual queue changes trigger the refresh, and folder synchronization publishes the completed list as one update.
-- Metadata editor no-change messages use the normal two-second duration.
-
-## Preserved
-
-- Saved three-tier playlist restoration before background library reconciliation.
-- MusicService ownership of playback and playlist state.
-- Existing custom equalizer settings and preset index compatibility.
+- Theme names and equalizer preset names follow each language's natural capitalization conventions, including lowercase connective words where appropriate.
+- The LLAMA player label and credits-dialog title use the natural local word for llama.
+- The credits-dialog app name remains **Llama Music Player** in every language.
