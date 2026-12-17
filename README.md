@@ -47,17 +47,11 @@ Playback runs through a dedicated service, while focused screens give you access
 
 - **Metadata editor:** Edit supported audio tags, lyrics, and embedded album artwork.
 - **Sixteen languages:** English, Español, Français, Deutsch, Italiano, Português, Русский, 中文, 日本語, 한국어, हिन्दी, العربية, Türkçe, Bahasa Indonesia, Nederlands, and Polski.
-- **Sixty theme colours:** Choose from ten groups: Royal & Gold, Yellow & Lime, Green, Teal & Cyan, Blue, Purple & Violet, Pink & Red, Orange & Coral, White & Neutrals, and Neon. The palette contains 46 classic shades and 14 vivid neon shades. The default Royal Llama colour is `#B08F52`.
-  - **Royal & Gold:** Royal Llama, Imperial Gold, Amber Gold, Honey Bronze, Champagne Glow, Pale Brass.
-  - **Yellow & Lime:** Saffron Sun, Marigold Glow, Citrus Peel, Chartreuse Green, Spring Lime.
-  - **Green:** Forest Green, Jade Leaf, Emerald Isle, Clover Field, Moss Stone.
-  - **Teal & Cyan:** Deep Teal, Lagoon Blue, Turquoise Tide, Arctic Cyan, Glacier Mint.
-  - **Blue:** Midnight Blue, Cobalt Sky, Royal Azure, Sapphire Blue, Steel Blue.
-  - **Purple & Violet:** Amethyst Haze, Violet Ink, Iris Bloom, Plum Velvet, Orchid Mist.
-  - **Pink & Red:** Ruby Wine, Crimson Rose, Rosewood Pink, Raspberry Rose, Berry Punch.
-  - **Orange & Coral:** Burnt Sienna, Ember Orange, Coral Reef, Peach Flame, Copper Rust.
-  - **White & Neutrals:** Porcelain White, Cloud Silver, Ash Grey, Slate Grey, Charcoal Mist.
+- **Sixty theme colours:** The picker starts with the Royal Llama default (`#B08F52`), followed immediately by all 14 neon shades. The remaining classic colours then move through a continuous hue transition—from coral and orange, through gold and yellow, green, teal and cyan, blue, violet and pink, back to red. Five whites and greys form the final neutral range. The palette contains 46 classic shades and 14 neon shades.
+  - **Default:** Royal Llama.
   - **Neon:** Neon Red, Scarlet Glow, Neon Orange, Electric Yellow, Lime Glow, Neon Green, Electric Green, Emerald Glow, Aqua Glow, Electric Cyan, Neon Blue, Electric Blue, Neon Purple, Neon Pink.
+  - **Classic hue transition:** Coral Reef, Burnt Sienna, Peach Flame, Copper Rust, Ember Orange, Honey Bronze, Amber Gold, Champagne Glow, Marigold Glow, Pale Brass, Saffron Sun, Imperial Gold, Citrus Peel, Moss Stone, Chartreuse Green, Spring Lime, Clover Field, Forest Green, Emerald Isle, Jade Leaf, Glacier Mint, Turquoise Tide, Deep Teal, Lagoon Blue, Arctic Cyan, Steel Blue, Royal Azure, Sapphire Blue, Cobalt Sky, Midnight Blue, Iris Bloom, Amethyst Haze, Violet Ink, Orchid Mist, Plum Velvet, Raspberry Rose, Berry Punch, Rosewood Pink, Ruby Wine, Crimson Rose.
+  - **White & neutrals:** Porcelain White, Cloud Silver, Ash Grey, Charcoal Mist, Slate Grey.
 - **Responsive layout:** Player screens adapt to portrait, landscape, and Android split-screen windows.
 
 ## Requirements

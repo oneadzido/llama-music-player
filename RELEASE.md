@@ -8,7 +8,7 @@ Version 2.1.0 brings a broader, carefully balanced interface palette, more consi
 
 ## Fixed and improved
 
-- Sixty named theme colours arranged in ten groups, including 46 classic shades and 14 neon shades. The groups cover gold, yellow and lime, green, teal and cyan, blue, purple and violet, pink and red, orange and coral, white and neutrals, and neon. Royal Llama `#B08F52` is the default.
+- Sixty named theme colours in a continuous transition order: Royal Llama `#B08F52` first, all fourteen neon shades immediately after it, then forty classic chromatic shades flowing through neighbouring hues from coral and orange through gold, yellow, green, teal, cyan, blue, violet, pink and red, followed by five whites and greys, with Charcoal Mist lightened to `#737B82` for clearer separation from the dark interface background.
 - Sixty level-centred equalizer presets, kept within ±3 dB, localized across sixteen languages and mapped by frequency to each device's supported bands.
 - Ambient now has a distinct profile; Custom and Zero remain available.
 - Playlist transitions update the current-row highlight without rebuilding the full list. Actual queue changes trigger the refresh, and folder synchronization publishes the completed list as one update.
