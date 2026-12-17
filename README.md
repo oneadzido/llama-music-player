@@ -47,11 +47,7 @@ Playback runs through a dedicated service, while focused screens give you access
 
 - **Metadata editor:** Edit supported audio tags, lyrics, and embedded album artwork.
 - **Sixteen languages:** English, Español, Français, Deutsch, Italiano, Português, Русский, 中文, 日本語, 한국어, हिन्दी, العربية, Türkçe, Bahasa Indonesia, Nederlands, and Polski.
-- **Sixty theme colours:** The picker starts with the Royal Llama default (`#B08F52`), followed immediately by all 14 neon shades. The remaining classic colours then move through a continuous hue transition—from crimson and warm reds through orange, amber, gold and yellow, then lime, green, teal, cyan, blue, violet and pink. The final seven neutral shades are Pale Brass, Champagne Glow, Porcelain White, Cloud Silver, Ash Grey, Charcoal Mist and Slate Grey. The palette contains 38 chromatic shades, seven neutral shades and 14 neon shades.
-  - **Default:** Royal Llama.
-  - **Neon:** Neon Red, Scarlet Glow, Neon Orange, Electric Yellow, Lime Glow, Neon Green, Electric Green, Emerald Glow, Aqua Glow, Electric Cyan, Electric Blue, Neon Blue, Neon Purple, Neon Pink.
-  - **Classic hue transition:** Crimson Red, Burnt Sienna, Peach Flame, Copper Rust, Ember Orange, Honey Bronze, Amber Gold, Marigold Glow, Saffron Sun, Imperial Gold, Citrus Peel, Chartreuse Green, Moss Stone, Meadow Green, Spring Lime, Forest Green, Emerald Isle, Jade Leaf, Glacier Mint, Turquoise Tide, Deep Teal, Lagoon Blue, Arctic Cyan, Steel Blue, Royal Azure, Sapphire Blue, Cobalt Sky, Midnight Blue, Iris Bloom, Amethyst Haze, Violet Ink, Orchid Mist, Plum Velvet, Raspberry Rose, Berry Punch, Rosewood Pink, Ruby Wine, Crimson Rose.
-  - **Warm neutrals & whites:** Pale Brass, Champagne Glow, Porcelain White, Cloud Silver, Ash Grey, Charcoal Mist, Slate Grey.
+- **Sixty theme colours:** Choose from Default, Neon, Vivid, Soft, Pastel, Earthy, and Deep colour groups.
 - **Responsive layout:** Player screens adapt to portrait, landscape, and Android split-screen windows.
 
 ## Requirements
