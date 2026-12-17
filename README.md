@@ -47,7 +47,17 @@ Playback runs through a dedicated service, while focused screens give you access
 
 - **Metadata editor:** Edit supported audio tags, lyrics, and embedded album artwork.
 - **Sixteen languages:** English, Español, Français, Deutsch, Italiano, Português, Русский, 中文, 日本語, 한국어, हिन्दी, العربية, Türkçe, Bahasa Indonesia, Nederlands, and Polski.
-- **Sixty theme colours:** Choose an interface colour to suit your preference.
+- **Sixty theme colours:** Choose from ten groups: Royal & Gold, Yellow & Lime, Green, Teal & Cyan, Blue, Purple & Violet, Pink & Red, Orange & Coral, White & Neutrals, and Neon. The palette contains 46 classic shades and 14 vivid neon shades. The default Royal Llama colour is `#B08F52`.
+  - **Royal & Gold:** Royal Llama, Imperial Gold, Amber Gold, Honey Bronze, Champagne Glow, Pale Brass.
+  - **Yellow & Lime:** Saffron Sun, Marigold Glow, Citrus Peel, Chartreuse Green, Spring Lime.
+  - **Green:** Forest Green, Jade Leaf, Emerald Isle, Clover Field, Moss Stone.
+  - **Teal & Cyan:** Deep Teal, Lagoon Blue, Turquoise Tide, Arctic Cyan, Glacier Mint.
+  - **Blue:** Midnight Blue, Cobalt Sky, Royal Azure, Sapphire Blue, Steel Blue.
+  - **Purple & Violet:** Amethyst Haze, Violet Ink, Iris Bloom, Plum Velvet, Orchid Mist.
+  - **Pink & Red:** Ruby Wine, Crimson Rose, Rosewood Pink, Raspberry Rose, Berry Punch.
+  - **Orange & Coral:** Burnt Sienna, Ember Orange, Coral Reef, Peach Flame, Copper Rust.
+  - **White & Neutrals:** Porcelain White, Cloud Silver, Ash Grey, Slate Grey, Charcoal Mist.
+  - **Neon:** Neon Red, Scarlet Glow, Neon Orange, Electric Yellow, Lime Glow, Neon Green, Electric Green, Emerald Glow, Aqua Glow, Electric Cyan, Neon Blue, Electric Blue, Neon Purple, Neon Pink.
 - **Responsive layout:** Player screens adapt to portrait, landscape, and Android split-screen windows.
 
 ## Requirements
