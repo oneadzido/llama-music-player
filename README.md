@@ -47,7 +47,7 @@ Playback runs through a dedicated service, while focused screens give you access
 
 - **Metadata editor:** Edit supported audio tags, lyrics, and embedded album artwork.
 - **Sixteen languages:** English, Español, Français, Deutsch, Italiano, Português, Русский, 中文, 日本語, 한국어, हिन्दी, العربية, Türkçe, Bahasa Indonesia, Nederlands, and Polski.
-- **Sixty theme colours:** Choose from Default, Neon, Vivid, Soft, Pastel, Earthy, and Deep colour groups.
+- **Sixty theme colours:** Choose from 48 Spectrum colours, 9 Deep selections, and 2 Neutrals, with Royal Llama as the default.
 - **Responsive layout:** Player screens adapt to portrait, landscape, and Android split-screen windows.
 
 ## Requirements

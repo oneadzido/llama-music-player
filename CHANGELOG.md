@@ -4,7 +4,7 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
-## [2.1.0] - Dec 17, 2026
+## [2.1.0] - Dec 17, 2026 · 15:00:00 UTC
 
 ### Overview
 
@@ -15,7 +15,7 @@ Version 2.1.0 expands the interface palette to sixty carefully separated colours
 - **Equalizer tuning:** Refines all sixty ten-band profiles around the standard 31.5 Hz–16 kHz octave-centre range. Curves are level-centred and kept within ±3 dB, Ambient has its own profile, and Custom and Zero remain available.
 - **Cross-device equalizer mapping:** Preset curves are interpolated logarithmically onto the centre frequencies reported by each device, so equalizers with fewer or differently spaced bands receive the intended tonal shape.
 - **Preset localization:** Verifies all sixty preset labels across the sixteen supported languages, with complete, unique labels in every locale.
-- **Theme palette:** Introduces sixty presets across Default, Neon, Vivid, Soft, Pastel, Earthy, and Deep groups. Royal Llama `#B08F50` is the default and matches the app's warm-gold identity. Existing saved theme colours migrate to their closest new palette entries.
+- **Theme palette:** Provides 48 Spectrum colours, 9 Deep selections, and 2 Neutrals, with Royal Llama `#B08F50` as the default. Existing saved theme colours migrate to their closest new palette entries.
 - **Playlist refresh behavior:** Separates the service's queue revision from its frequent playback snapshot revision. Track transitions update the highlighted row; membership or order changes trigger a full list refresh.
 - **Folder-sync presentation:** Marks the playlist refresh as pending before Folder Manager's delayed save step and replaces the visible list once the completed service queue is available, rather than showing discovery progress as individual playlist rows.
 - **Metadata editor feedback:** Uses the normal two-second duration for both no-change messages.
