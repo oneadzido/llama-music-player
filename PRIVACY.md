@@ -1,4 +1,3 @@
-<!-- docs/PRIVACY.md | Author: Richard Korbla Adzido | Version: 2.1.2 -->
 
 # Privacy Policy for Llama Music Player
 
