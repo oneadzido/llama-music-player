@@ -1,13 +1,12 @@
-# Llama Music Player v2.1.3
+# Llama Music Player v2.1.4
 
 **Release date:** December 19, 2026
 
 ## Overview
 
-Version 2.1.3 refines Eʋegbe album terminology in playlist sorting, improves the handoff between startup messages, and ensures folder-scan progress feedback is dismissed when the app task is removed before the scan completes.
+Version 2.1.4 completes the Eʋegbe loose-track count wording and ensures an interrupted folder scan cannot leave stale progress feedback after the app task is removed.
 
 ## Fixed
 
-- **Folder-scan notification cleanup:** Dismisses the persistent folder-sync progress notification when the app task is removed before the scan completes, preventing stale progress feedback from remaining visible.
-- **Eʋegbe album terminology:** Corrects the album name in playlist sorting labels and sort-confirmation toasts to `ALBƆMU`, matching the established `Albɔmu` term used elsewhere in the interface.
-- **Initialization-toast handoff:** Extends the delay before playlist-restoration feedback can appear from 200 ms to 500 ms, preserving the existing 150 ms fade-out while providing a clearer visual separation between startup overlays.
+- **Folder-scan lifecycle:** Cancels the in-flight scan and stops its progress heartbeat when the app task is removed, then dismisses the persistent overlay and library progress notification. This prevents later scan callbacks from keeping stale progress visible.
+- **Eʋegbe loose-track count:** Uses `Adzɔge Hawo [ha %1$d]` for both singular and plural quantities.
