@@ -1,4 +1,4 @@
-<!-- docs/PRIVACY.md | Author: Richard Korbla Adzido | Version: 1.9.0 -->
+<!-- docs/PRIVACY.md | Author: Richard Korbla Adzido | Version: 2.1.2 -->
 
 # Privacy Policy for Llama Music Player
 
@@ -40,7 +40,7 @@ The app stores the following information locally:
 - **Selected music folders** - stored in SharedPreferences
 - **Theme and language preferences** - stored in SharedPreferences
 
-The sixteen languages the app ships are resource folders bundled in the APK.
+The seventeen languages the app ships are resource folders bundled in the APK.
 No translation service, API key, or network call is involved.
 Selecting a language changes the display strings on your device; it does not tell anyone anything about you.
 

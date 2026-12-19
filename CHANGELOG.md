@@ -4,6 +4,16 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.1.2] - Dec 19, 2026
+
+### Overview
+
+Version 2.1.2 adds Eʋegbe as a supported interface language, aligned with the default resource structure and application identity strings.
+
+### Added
+
+- **Eʋegbe localization:** Adds Eʋegbe translations for interface labels, messages, accessibility descriptions, and user-facing text, with application identity strings matching the other supported languages.
+
 ## [2.1.1] - Dec 17, 2026
 
 ### Overview

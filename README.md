@@ -7,7 +7,7 @@ It combines background playback, playlist and folder management, audio effects, 
 [![Android](https://img.shields.io/badge/Android-6.0%2B-brightgreen.svg)](https://developer.android.com)
 [![Privacy](https://img.shields.io/badge/Privacy-Policy-blue.svg)](PRIVACY.md)
 
-[![Download Latest Release APK](https://img.shields.io/badge/Download-Latest_Release_APK-brightgreen?style=for-the-badge&logo=android&logoColor=white)](https://github.com/oneadzido/llama-music-player/releases/latest/download/LlamaMusicPlayer-2.1.1.apk)
+[![Download Latest Release APK](https://img.shields.io/badge/Download-Latest_Release_APK-brightgreen?style=for-the-badge&logo=android&logoColor=white)](https://github.com/oneadzido/llama-music-player/releases/latest/download/LlamaMusicPlayer-2.1.2.apk)
 
 [![Build](https://github.com/oneadzido/llama-music-player/actions/workflows/main.yml/badge.svg)](https://github.com/oneadzido/llama-music-player/actions/workflows/main.yml)
 
@@ -46,7 +46,7 @@ Playback runs through a dedicated service, while focused screens give you access
 ### Metadata and presentation
 
 - **Metadata editor:** Edit supported audio tags, lyrics, and embedded album artwork.
-- **Sixteen languages:** English, Español, Français, Deutsch, Italiano, Português, Русский, 中文, 日本語, 한국어, हिन्दी, العربية, Türkçe, Bahasa Indonesia, Nederlands, and Polski.
+- **Seventeen languages:** English, Español, Français, Deutsch, Italiano, Português, Русский, 中文, 日本語, 한국어, हिन्दी, العربية, Türkçe, Bahasa Indonesia, Nederlands, Polski, and Eʋegbe.
 - **Sixty theme colours:** Choose from 48 Spectrum colours, 9 Deep selections, and 2 Neutrals, with Royal Llama as the default.
 - **Responsive layout:** Player screens adapt to portrait, landscape, and Android split-screen windows.
 
@@ -121,4 +121,3 @@ Llama Music Player is licensed under the MIT License.
 See the [LICENSE](../LICENSE) file for the full license text.
 
 Copyright © 2026 Richard Korbla Adzido.
-ido.
