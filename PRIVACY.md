@@ -2,7 +2,7 @@
 
 # Privacy Policy for Llama Music Player
 
-**Last Updated:** December 13, 2026
+**Last Updated:** December 19, 2026
 
 ---
 
