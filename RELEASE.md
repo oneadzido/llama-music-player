@@ -1,12 +1,11 @@
-# Llama Music Player v2.1.4
+# Llama Music Player v2.1.5
 
 **Release date:** December 19, 2026
 
 ## Overview
 
-Version 2.1.4 completes the Eʋegbe loose-track count wording and ensures an interrupted folder scan cannot leave stale progress feedback after the app task is removed.
+Version 2.1.5 ensures Folder Manager refreshes its folder list after the initial library and Loose Tracks snapshots have finished loading.
 
 ## Fixed
 
-- **Folder-scan lifecycle:** Cancels the in-flight scan and stops its progress heartbeat when the app task is removed, then dismisses the persistent overlay and library progress notification. This prevents later scan callbacks from keeping stale progress visible.
-- **Eʋegbe loose-track count:** Uses `Adzɔge Hawo [ha %1$d]` for both singular and plural quantities.
+- **Loose Tracks visibility:** Rebuilds the Folder Manager list when the initial asynchronous library load completes, so existing loose-track records are reflected even when the first display pass occurs before the in-memory loose-track cache is ready. This uses the already-loaded database snapshot and does not start a full media scan or modify saved loose-track records.

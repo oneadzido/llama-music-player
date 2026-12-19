@@ -4,6 +4,12 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.1.5] - Dec 19, 2026
+
+### Fixed
+
+- **Loose Tracks visibility:** Refreshes the Folder Manager list after the initial asynchronous library and loose-track snapshots complete, preventing the entry from disappearing when the first display pass precedes cache readiness. No full media scan is started.
+
 ## [2.1.4] - Dec 19, 2026
 
 ### Fixed
