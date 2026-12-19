@@ -1,11 +1,12 @@
-# Llama Music Player v2.1.5
+# Llama Music Player v2.1.6
 
 **Release date:** December 19, 2026
 
 ## Overview
 
-Version 2.1.5 ensures Folder Manager refreshes its folder list after the initial library and Loose Tracks snapshots have finished loading.
+Version 2.1.6 aligns the Eʋegbe Folder Manager empty-state wording with the approved `Adzɔge Hawo` term and completes missing method and variable documentation in the affected Java classes.
 
-## Fixed
+## Improved
 
-- **Loose Tracks visibility:** Rebuilds the Folder Manager list when the initial asynchronous library load completes, so existing loose-track records are reflected even when the first display pass occurs before the in-memory loose-track cache is ready. This uses the already-loaded database snapshot and does not start a full media scan or modify saved loose-track records.
+- **Eʋegbe Folder Manager wording:** Uses `Adzɔge Hawo` in sentence case, matching the master English term `Loose Tracks` and the Folder Manager's folder-entry label.
+- **Source documentation:** Adds descriptions for previously undocumented fields and methods in `StorageObserver` and `PlaybackSnapshot`, including the role of playback publication values and storage reconciliation state.

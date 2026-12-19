@@ -4,7 +4,22 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.1.6] - Dec 19, 2026
+
+### Overview
+
+Version 2.1.6 refines the Eʋegbe Loose Tracks empty-state wording and completes missing source comments for key storage and playback snapshot classes.
+
+### Improved
+
+- **Eʋegbe Folder Manager wording:** Changes `ADZƆGE HAWO` to `Adzɔge Hawo` in the empty-state explanation, matching the master English term `Loose Tracks` and the folder-entry label.
+- **Source documentation:** Completes field and method comments in `StorageObserver` and `PlaybackSnapshot`, clarifying storage reconciliation state and the immutable playback publication contract.
+
 ## [2.1.5] - Dec 19, 2026
+
+### Overview
+
+Version 2.1.5 ensures the Folder Manager reflects the completed initial library and Loose Tracks snapshots, so loose tracks remain visible without triggering a full media scan.
 
 ### Fixed
 
