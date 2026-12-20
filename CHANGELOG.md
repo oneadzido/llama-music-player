@@ -4,6 +4,26 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.1.8] - Dec 20, 2026
+
+### Overview
+
+Version 2.1.8 refines Eʋegbe shuffle and credits wording, standardizes the metadata-restoration failure separator across all supported locales, and normalizes localization resource section spacing.
+
+### Improved
+
+- **Eʋegbe shuffle messages:** Shortens `Tsakawo` to `Tsaka` in the shuffle on/off toast values.
+- **Eʋegbe credits message:** Removes the trailing period from the credits easter-egg message.
+- **Metadata update feedback:** Uses an em dash in the metadata-update-failed/restored message in every locale.
+- **Localization resource formatting:** Standardizes spacing between section comments, string entries, and section boundaries across all locale string resources.
+- **Release metadata:** Updates the application version to 2.1.8 and version code to 101.
+
+### Preserved
+
+- Existing translations and locale-specific wording outside the requested changes.
+- Playback, playlist, folder-management, metadata-editing, and equalizer behavior.
+
+
 ## [2.1.7] - Dec 20, 2026
 
 ### Overview
