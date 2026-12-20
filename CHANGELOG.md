@@ -8,23 +8,23 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 2.1.7 completes a broad localization-quality pass across all seventeen supported languages and makes library-discovery and playlist-sync progress messages grammatically correct for each locale.
+Version 2.1.7 updates localization across all seventeen supported languages and standardizes quantity-aware library and playlist progress messages.
 
 ### Improved
 
-- **Language coverage:** Confirms the localization review covers all seventeen supported languages, including Eʋegbe.
-
-- **Localization accuracy:** Corrects ambiguous or inaccurate translations for reset actions, current labels, track-number and lyrics metadata, pitch, Bass Boost, and playback selection.
-- **Loose Tracks terminology:** Clarifies the meaning as audio files opened from other apps that are not part of imported music folders, using natural locale-specific wording while preserving approved Eʋegbe terminology.
-- **Quantity-aware progress:** Converts songs-found and songs-synced messages to Android plural resources and updates every Java retrieval point to use quantity-aware formatting.
-- **Translator context:** Documents the product-specific meanings of Track, Pitch, Playback Scope, Loose Tracks, and Bass Boost in the English master resources.
-- **Folder Manager naming:** Gives the Folder Manager screen its full title while retaining the shorter MANAGER label on the player.
-- **Equalizer tagline:** Uses the approved Eʋegbe wording and a natural Chinese rendering of the waves tagline.
+- **Localization accuracy:** Revises translations for reset actions, current-selection labels, track-number and lyrics metadata, pitch, Bass Boost, and playback selection.
+- **Loose Tracks terminology:** Defines the category consistently as audio files opened from other apps that are not included in imported music folders, using locale-appropriate terminology and preserving approved Eʋegbe wording.
+- **Song-count consistency:** Uses each locale's equivalent of “songs” in song counts and progress messages, with lowercase forms where supported by the writing system and locale-appropriate number placement and pluralization.
+- **Quantity-aware progress:** Uses Android plural resources for songs-found and songs-synced messages and applies quantity-aware formatting at each Java retrieval point.
+- **Translator context:** Adds English source comments defining the product-specific meanings of Track, Pitch, Playback Scope, Loose Tracks, and Bass Boost.
+- **Folder Manager naming:** Uses the full Folder Manager title on the activity while retaining MANAGER as the player button label.
+- **Equalizer tagline:** Applies the approved Eʋegbe wording and the revised Chinese translation of the waves tagline.
 
 ### Preserved
 
-- Existing playback, playlist, folder-management, metadata-editing, and equalizer behavior beyond the localization and plural-formatting changes.
-- All approved Eʋegbe terminology and application identity strings.
+- Existing playback, playlist, folder-management, metadata-editing, and equalizer behavior outside the documented localization changes.
+- Approved Eʋegbe terminology and application identity strings.
+
 
 ## [2.1.6] - Dec 19, 2026
 
