@@ -1,3 +1,9 @@
+# Changelog
+
+All notable changes to Llama Music Player are documented in this file.
+
+Current technical specifications, installation, and usage are documented in the [README](README.md).
+
 ## [2.1.7] - Dec 20, 2026
 
 ### Overview
@@ -17,12 +23,6 @@ Version 2.1.7 completes a broad localization-quality pass across all seventeen s
 
 - Existing playback, playlist, folder-management, metadata-editing, and equalizer behavior beyond the localization and plural-formatting changes.
 - All approved Eʋegbe terminology and application identity strings.
-
-# Changelog
-
-All notable changes to Llama Music Player are documented in this file.
-
-Current technical specifications, installation, and usage are documented in the [README](README.md).
 
 ## [2.1.6] - Dec 19, 2026
 
@@ -47,12 +47,20 @@ Version 2.1.5 ensures the Folder Manager reflects the completed initial library 
 
 ## [2.1.4] - Dec 19, 2026
 
+### Overview
+
+Version 2.1.4 improves folder-scan cleanup and standardizes the Eʋegbe Loose Tracks count.
+
 ### Fixed
 
 - **Folder-scan lifecycle:** Cancels the in-flight scan and stops its progress heartbeat when the app task is removed, then dismisses the persistent overlay and library progress notification so later callbacks cannot keep stale progress visible.
 - **Eʋegbe loose-track count:** Uses `Adzɔge Hawo [ha %1$d]` for both singular and plural quantities.
 
 ## [2.1.3] - Dec 19, 2026
+
+### Overview
+
+Version 2.1.3 improves folder-scan notification cleanup, Ewe album terminology, and the startup-message handoff.
 
 ### Fixed
 
