@@ -256,4 +256,3 @@ He built with the tools he had, learned along the way, and turned his vision int
 ---
 
 *End of Origin Story*
-ory*
