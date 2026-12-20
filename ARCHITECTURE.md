@@ -30,11 +30,11 @@ The current song may finish its existing playback when it leaves the active scop
 
 ### Library and persistence
 
-`MusicLibrary` reads the selected folders, imported songs, and Loose Tracks from local storage and the database. It provides library snapshots to the service and to library-management surfaces. It does not own playback state or the active playback queue.
+`MusicLibrary` reads the selected folders, imported songs, and Loose Tracks from local storage and the database. It provides library snapshots to the service and to library-management surfaces. Imported and loose records are reconciled by normalized file-path identity: once a file belongs to an imported folder, its Loose Tracks record is removed, and equivalent path spellings cannot create duplicate entries in the in-memory full-library projection. It does not own playback state or the active playback queue.
 
 `SongDatabase` stores song records and metadata associated with imported and loose local files. `SharedPreferences` stores application preferences such as playback scope, sort mode, theme, language, and playback settings.
 
-`PlaylistManager` coordinates folder scans, playlist updates, and genre enrichment. `StorageObserver` watches supported audio-library locations during normal app use and requests the established synchronization flow when relevant changes are detected. Folder selection and folder scanning are separate user actions; the explicit **UPDATE** action runs the folder scan.
+`PlaylistManager` coordinates folder scans, playlist updates, and genre enrichment. A completed scan commits imported-song discovery and loose-track cleanup together through `SongDatabase`; reconciliation normalizes path identities before applying imported-folder ownership and collapses equivalent-path duplicates. Incomplete or superseded scans do not commit a partial ownership change. `StorageObserver` watches supported audio-library locations during normal app use and requests the established synchronization flow when relevant changes are detected. Folder selection and folder scanning are separate user actions; the explicit **UPDATE** action runs the folder scan.
 
 ### Playback presentation
 

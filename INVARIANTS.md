@@ -79,6 +79,8 @@ Rules:
 7. Loose Tracks contain readable local files not owned by an imported folder.
 8. Folder Manager and Playback Scope dialog counts use library data; playback queue order and state remain service-owned.
 9. Folder updates do not acquire a blocking `OverlayManager` dim layer. `NavigationController` manages navigation-button state, while `ToastManager` owns persistent scan progress and `BroadcastTranslator` delivers updates to the visible Activity even if Folder Manager is destroyed. Scan completion or failure ends the progress operation.
+10. Folder-scan reconciliation compares normalized file-path identities across the imported and loose tables. Imported-folder ownership takes precedence, and a normalized path is persisted and exposed at most once across those sources.
+11. Rebuilding the in-memory library uses the same normalized path identity, so equivalent path spellings cannot create duplicate imported or loose entries in the full-library projection.
 
 ## 6. Metadata
 
