@@ -82,6 +82,19 @@ When launched from `MusicPlayer`, the editor target comes from the service's cur
 
 `ToastManager` presents transient and persistent progress messages. `OverlayManager` coordinates blocking dim-and-spinner overlays for operations that require them, such as metadata reads and playlist sorting; folder updates use non-blocking progress feedback and NavigationController button state instead. `PermissionChecker` and `StorageAccessHelper` centralize access checks and storage grants.
 
+### Internal event channel and command delivery
+
+`BroadcastTranslator` is the application boundary for internal broadcast events. Internal broadcasts are sent with the application's package set explicitly and require the app-defined signature-level `com.ark.llama.permission.INTERNAL_BROADCAST` permission. Receivers are registered with that permission on supported Android versions; on Android 13 and later they are additionally registered as `RECEIVER_NOT_EXPORTED`. This keeps the event channel scoped to the application and prevents unrelated applications from injecting or receiving these internal events. Components that need to communicate through this channel use `sendInternalBroadcast()` rather than sending an unprotected implicit broadcast directly.
+
+The broadcast channel carries event notifications and requests; it does not replace service ownership or the bound-service interface. Playback state remains authoritative in `MusicService`, and clients reconcile their presentation from service snapshots and service-owned playlist data rather than treating broadcast extras as an independent playback state.
+
+Playlist refresh requests use the single `BroadcastTranslator.ACTION_REFRESH_PLAYLIST` action (`REFRESH_PLAYLIST`). `PlaylistManager.ACTION_PLAYLIST_REFRESH` is an alias of that constant, so producers and consumers share the same action value instead of maintaining separate spellings.
+
+### Seek interaction
+
+`MusicPlayer` keeps intermediate seek-bar drag updates local to the presentation: it updates the elapsed-time label while the user is dragging, but does not send each progress change to `MusicService`. When the user releases the seek bar, it submits one final seek position. `MusicService` serializes the request through its main/player execution paths, updates the committed position and playback checkpoint, and publishes the resulting playback snapshot. If a seek arrives while the player is `PREPARING`, the service retains it as a pending seek and applies it through the existing preparation flow. This reduces redundant MediaPlayer operations and snapshot/persistence traffic without moving playback authority into the Activity.
+
+
 ## Activity and dialog ownership
 
 | Surface | Reads or presents | Commands or returns |

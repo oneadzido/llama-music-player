@@ -47,6 +47,7 @@ Rules:
 10. `PlaylistActivity` commits staged favorite changes through `MusicService` before requesting a sort, so sorting cannot restore stale favorite flags. Presence in the Current Playlist as a Grace Period Song does not imply active-scope membership or determine the song's favorite status. If removing the currently playing song leaves the scope empty, that song may finish before playback enters the empty-scope state.
 11. Playback snapshot revision and playlist revision are separate. A playback transition that preserves Current Playlist membership and order updates the selected row without rebuilding the list; a membership or order change advances the playlist revision.
 12. During library synchronization, `PlaylistActivity` defers queue-revision refreshes until the completed service playlist is published. Discovery progress is never rendered as incremental playlist membership.
+13. Playlist refresh producers and consumers use the shared `BroadcastTranslator.ACTION_REFRESH_PLAYLIST` value; `PlaylistManager.ACTION_PLAYLIST_REFRESH` remains an alias rather than a separate action string.
 
 ## 4. Playback state
 
@@ -61,10 +62,11 @@ Rules:
 9. A valid prepared or paused song is not an empty-player state.
 10. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.
 11. The service's accepted `PAUSED` snapshot is the sole UI source for the frozen seek position. The periodic player UI writer updates position only while the service is `PLAYING`, and pause invalidates any in-flight MediaPlayer position read.
-12. The startup “Just a moment” message begins only after permissions and the battery-optimization request are resolved. It ends only after the service publishes `READY`, `PAUSED`, or `PLAYING`, or explicitly completes initial restoration in the no-song `IDLE` state. An unresolved initial `IDLE` snapshot is not sufficient.
-13. An explicit `ACTION_INITIALIZE` client start and a null-intent sticky restart must restore the last committed full-playlist snapshot before background library reconciliation. The snapshot is a startup checkpoint; `MusicService` remains the sole authority for live playlist state.
-14. Every committed full-playlist change, including sorting, incoming admission, and removal of unavailable files, must update the persisted playlist snapshot. A deliberate library reset must clear it.
-15. Background library reconciliation must not clear or withhold the restored playlist. It publishes the reconciled service-owned result only after the background database/filesystem work completes.
+12. During a seek-bar drag, intermediate progress is presentation-only; release submits one seek command to `MusicService`. The service remains the sole owner of the committed position and preserves pending seeks received during `PREPARING`.
+13. The startup “Just a moment” message begins only after permissions and the battery-optimization request are resolved. It ends only after the service publishes `READY`, `PAUSED`, or `PLAYING`, or explicitly completes initial restoration in the no-song `IDLE` state. An unresolved initial `IDLE` snapshot is not sufficient.
+14. An explicit `ACTION_INITIALIZE` client start and a null-intent sticky restart must restore the last committed full-playlist snapshot before background library reconciliation. The snapshot is a startup checkpoint; `MusicService` remains the sole authority for live playlist state.
+15. Every committed full-playlist change, including sorting, incoming admission, and removal of unavailable files, must update the persisted playlist snapshot. A deliberate library reset must clear it.
+16. Background library reconciliation must not clear or withhold the restored playlist. It publishes the reconciled service-owned result only after the background database/filesystem work completes.
 
 ## 5. Library and storage
 
@@ -123,3 +125,9 @@ Rules:
 4. Localized message strings follow the project punctuation convention and do not add a terminal full stop.
 5. Locale resources use consistent string identifiers and matching placeholders.
 6. Modified source and resource files follow the project's file-header and version conventions.
+
+## 10. Internal communication
+
+1. Internal broadcast events are package-scoped and protected by the app's signature-level `com.ark.llama.permission.INTERNAL_BROADCAST` permission. Receivers enforce that permission; Android 13 and later registrations are additionally `RECEIVER_NOT_EXPORTED`.
+2. Internal broadcasts deliver events and requests, not authoritative playback state. Playback clients reconcile from `MusicService` and its published snapshots; broadcast extras do not supersede service-owned state.
+3. Components use `BroadcastTranslator.sendInternalBroadcast()` for this channel rather than emitting unprotected implicit broadcasts directly.
