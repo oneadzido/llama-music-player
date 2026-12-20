@@ -1,3 +1,23 @@
+## [2.1.7] - Dec 20, 2026
+
+### Overview
+
+Version 2.1.7 completes a broad localization-quality pass across all seventeen supported languages and makes library-discovery and playlist-sync progress messages grammatically correct for each locale.
+
+### Improved
+
+- **Localization accuracy:** Corrects ambiguous or inaccurate translations for reset actions, current labels, track-number and lyrics metadata, pitch, Bass Boost, and playback selection.
+- **Loose Tracks terminology:** Clarifies the meaning as audio files opened from other apps that are not part of imported music folders, using natural locale-specific wording while preserving approved Eʋegbe terminology.
+- **Quantity-aware progress:** Converts songs-found and songs-synced messages to Android plural resources and updates every Java retrieval point to use quantity-aware formatting.
+- **Translator context:** Documents the product-specific meanings of Track, Pitch, Playback Scope, Loose Tracks, and Bass Boost in the English master resources.
+- **Folder Manager naming:** Gives the Folder Manager screen its full title while retaining the shorter MANAGER label on the player.
+- **Equalizer tagline:** Uses the approved Eʋegbe wording and a natural Chinese rendering of the waves tagline.
+
+### Preserved
+
+- Existing playback, playlist, folder-management, metadata-editing, and equalizer behavior beyond the localization and plural-formatting changes.
+- All approved Eʋegbe terminology and application identity strings.
+
 # Changelog
 
 All notable changes to Llama Music Player are documented in this file.
