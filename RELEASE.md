@@ -1,10 +1,10 @@
 # Llama Music Player v2.1.7
 
-**Release date:** December 19, 2026
+**Release date:** December 20, 2026
 
 ## Overview
 
-Version 2.1.7 completes a broad localization-quality pass across all sixteen supported languages and corrects quantity-aware progress feedback throughout library discovery and playlist synchronization.
+Version 2.1.7 completes a broad localization-quality pass across all seventeen supported languages and corrects quantity-aware progress feedback throughout library discovery and playlist synchronization.
 
 ## Improved
 

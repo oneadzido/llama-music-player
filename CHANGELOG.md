@@ -12,6 +12,8 @@ Version 2.1.7 completes a broad localization-quality pass across all seventeen s
 
 ### Improved
 
+- **Language coverage:** Confirms the localization review covers all seventeen supported languages, including Eʋegbe.
+
 - **Localization accuracy:** Corrects ambiguous or inaccurate translations for reset actions, current labels, track-number and lyrics metadata, pitch, Bass Boost, and playback selection.
 - **Loose Tracks terminology:** Clarifies the meaning as audio files opened from other apps that are not part of imported music folders, using natural locale-specific wording while preserving approved Eʋegbe terminology.
 - **Quantity-aware progress:** Converts songs-found and songs-synced messages to Android plural resources and updates every Java retrieval point to use quantity-aware formatting.
