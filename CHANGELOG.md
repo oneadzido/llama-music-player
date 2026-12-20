@@ -16,7 +16,6 @@ Version 2.1.8 refines Eʋegbe shuffle and credits wording, standardizes the meta
 - **Eʋegbe credits message:** Removes the trailing period from the credits easter-egg message.
 - **Metadata update feedback:** Uses an em dash in the metadata-update-failed/restored message in every locale.
 - **Localization resource formatting:** Standardizes spacing between section comments, string entries, and section boundaries across all locale string resources.
-- **Release metadata:** Updates the application version to 2.1.8 and version code to 101.
 
 ### Preserved
 
