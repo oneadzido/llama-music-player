@@ -4,6 +4,24 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.1.9] - Dec 20, 2026
+
+### Overview
+
+Version 2.1.9 strengthens application-internal event delivery, reduces redundant seek operations, and corrects the playlist refresh event emitted after genre loading.
+
+### Fixed
+
+- **Internal broadcast isolation:** Requires the app's signature-level permission for internal broadcast senders and receivers on all supported Android versions, applies non-exported receiver registration on Android 13 and later, and scopes outgoing internal broadcasts to the app package.
+- **Seek communication:** Keeps intermediate SeekBar drag updates local to the player UI and sends one final seek request when the user releases the control, avoiding redundant MediaPlayer operations and playback-state publications.
+- **Genre-completion playlist refresh:** Aligns the playlist refresh action emitted by `PlaylistManager` with the action consumed by `BroadcastTranslator` and `PlaylistActivity`.
+
+### Preserved
+
+- `MusicService` remains the playback authority; Binder, EventBus, `PlaybackSnapshot`, service-thread serialization, and the three-tier playlist model remain in place.
+- Existing seek handling while playback is preparing, including the pending-seek position, remains intact.
+- Existing service lifecycle, playback restoration, notification synchronization, and playlist ownership remain unchanged.
+
 ## [2.1.8] - Dec 20, 2026
 
 ### Overview

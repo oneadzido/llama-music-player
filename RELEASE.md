@@ -1,18 +1,17 @@
-# Llama Music Player v2.1.8
+# Llama Music Player v2.1.9
 
-**Release date:** December 20, 2026  
+**Release date:** December 20, 2026
 
 ## Overview
 
-Version 2.1.8 refines Eʋegbe shuffle and credits wording, standardizes the metadata-restoration failure separator across all seventeen supported languages, and normalizes localization resource section spacing.
+Version 2.1.9 strengthens application-internal event delivery, reduces redundant seek operations, and corrects the playlist refresh event emitted after genre loading.
 
 ## Changes
 
-- **Eʋegbe shuffle messages:** Changes `Tsakawo` to `Tsaka` for both shuffle states.
-- **Eʋegbe credits message:** Removes the final period from the credits easter-egg message.
-- **Metadata update feedback:** Replaces the spaced hyphen with an em dash in `metadata_update_failed_restored_toast` across every locale.
-- **Localization formatting:** Applies consistent blank-line spacing between section comments and string items in all locale string resources.
+- **Internal broadcast isolation:** Requires the app's signature-level permission for internal broadcast senders and receivers on all supported Android versions, applies non-exported receiver registration on Android 13 and later, and scopes outgoing internal broadcasts to the app package.
+- **Seek communication:** Keeps intermediate SeekBar drag updates local to the player UI and sends one final seek request when the user releases the control, avoiding redundant MediaPlayer operations and playback-state publications.
+- **Genre-completion playlist refresh:** Aligns the playlist refresh action emitted by `PlaylistManager` with the action consumed by `BroadcastTranslator` and `PlaylistActivity`.
 
 ## Compatibility
 
-Playback, playlist, folder-management, metadata-editing, and equalizer behavior remain unchanged.
+`MusicService` remains the playback authority. Existing Binder communication, EventBus delivery, playback snapshots, service-thread serialization, three-tier playlist behavior, and seek handling during preparation remain in place.
