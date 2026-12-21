@@ -4,6 +4,21 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.2.0] - Dec 21, 2026
+
+### Overview
+
+Version 2.2.0 refines the Eʋegbe playback-scope list with consistent initial capitalization across its folder, genre, artist, and album labels.
+
+### Improved
+
+- **Eʋegbe scope labels:** Presents folder, genre, artist, and album scope-list labels with an initial capital letter while retaining the established lowercase convention for header count strings.
+
+### Preserved
+
+- Existing Eʋegbe terminology, header count wording, and all other translations.
+- Playback, playlist, folder-management, and application behavior.
+
 ## [2.1.9] - Dec 20, 2026
 
 ### Overview
