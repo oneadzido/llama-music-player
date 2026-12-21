@@ -1,14 +1,14 @@
-# Llama Music Player v2.2.1
+# Llama Music Player v2.2.2
 
 **Release date:** December 21, 2026
 
 ## Overview
 
-Version 2.2.1 refines dialog action-button typography for a consistent regular-weight appearance.
+Version 2.2.2 keeps truncated Music Player button labels horizontally centered, matching the centered treatment already used by activity and dialog titles.
 
 ## Changes
 
-- **Dialog buttons:** Uses regular-weight text for dialog action buttons while preserving their existing layout, colors, and interactions.
+- **Music Player buttons:** Applies shared centered END ellipsizing to all five text buttons without changing their dimensions, spacing, typography, or interactions.
 
 ## Compatibility
 

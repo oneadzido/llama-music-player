@@ -1,3 +1,18 @@
+## [2.2.2] - Dec 21, 2026
+
+### Overview
+
+Version 2.2.2 keeps truncated Music Player button labels horizontally centered, matching the centered treatment already used by activity and dialog titles.
+
+### Improved
+
+- **Music Player buttons:** Applies shared centered END ellipsizing to all five text buttons without changing their dimensions, spacing, typography, or interactions.
+
+### Preserved
+
+- Existing button layouts, styling, and interactions.
+- Activity and dialog title behavior, playback, playlist, folder-management, and localization behavior.
+
 ## [2.2.1] - Dec 21, 2026
 
 ### Overview
