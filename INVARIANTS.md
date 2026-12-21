@@ -104,9 +104,10 @@ Rules:
 8. The carousel renders the service's window and does not maintain its own playlist or authoritative index.
 9. When the current song path changes, the carousel retains the outgoing artwork until the incoming path reaches a final decode result. A decoded bitmap permits the artwork transition; a completed decode with no usable bitmap permits the final placeholder. A timeout must never substitute for artwork completion.
 10. A user-initiated swipe commit waits for unresolved destination artwork before beginning the commit animation or dispatching its playback request. The intended direction and request are retained while waiting.
-11. For a song change, `MusicPlayer` commits title and artist on the settle frame for the matching carousel window. Transport and seek state may update immediately from the latest accepted service snapshot. Same-song metadata-only updates may commit text immediately.
-12. For a changed song path, `NotificationController` retains the previous complete notification and media-session state until the new artwork lookup reaches a final result. New metadata and artwork are published together; an authoritative no-song state may clear the notification.
-13. Library discovery progress is not an authoritative playlist snapshot. `PlaylistActivity` does not add discovered songs individually and changes its queue from the completed service playlist publication.
+11. For a song change while the artwork viewport is visible, `MusicPlayer` commits title and artist on the settle frame for the matching carousel window. When adaptive layout hides the artwork viewport, title and artist follow the latest accepted service snapshot immediately; the carousel retains the pending artwork transition and resumes it when a measured viewport returns. Transport and seek state may update immediately from the latest accepted service snapshot. Same-song metadata-only updates may commit text immediately.
+12. An artwork read or decode failure is not evidence that a song has no embedded artwork. Only a completed lookup that finds no embedded picture permits the themed placeholder as the final artwork result. A cache miss after bitmap eviction requires another lookup; it is not a no-art result.
+13. For a changed song path, `NotificationController` retains the previous complete notification and media-session state until the new artwork lookup reaches a final result. New metadata and artwork are published together; an authoritative no-song state may clear the notification.
+14. Library discovery progress is not an authoritative playlist snapshot. `PlaylistActivity` does not add discovered songs individually and changes its queue from the completed service playlist publication.
 
 ## 8. Async work and lifecycle
 

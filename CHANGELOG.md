@@ -1,3 +1,26 @@
+# Changelog
+
+All notable changes to Llama Music Player are documented in this file.
+
+Current technical specifications, installation, and usage are documented in the [README](README.md).
+
+## [2.2.3] - Dec 21, 2026
+
+### Overview
+
+Version 2.2.3 keeps the Music Player synchronized with playback when adaptive layouts hide the album-art carousel and ensures hidden artwork transitions resume when a visible viewport returns.
+
+### Fixed
+
+- **Hidden carousel transitions:** Preserves pending artwork reveals while the carousel has no measured viewport and resumes the reveal after the artwork surface becomes visible and measurable.
+- **Song information while artwork is hidden:** Commits the latest service-owned title, artist, and seek state without waiting for an invisible carousel animation.
+- **Artwork result accuracy:** Distinguishes a confirmed file with no embedded picture from an artwork read or decode failure. Only a confirmed no-art result permits the themed placeholder to become the final artwork; a cache eviction triggers a fresh lookup instead of being mistaken for missing artwork.
+
+### Preserved
+
+- The outgoing artwork remains visible while incoming artwork is unresolved; no elapsed-time fallback reveals a placeholder.
+- `MusicService` remains the playback authority, and the existing carousel transition and adaptive landscape/split-screen layouts remain in place.
+
 ## [2.2.2] - Dec 21, 2026
 
 ### Overview
@@ -27,12 +50,6 @@ Version 2.2.1 refines dialog action-button typography for a consistent regular-w
 
 - Existing dialog layouts, colors, animations, and interactions.
 - Playback, playlist, folder-management, and localization behavior.
-
-# Changelog
-
-All notable changes to Llama Music Player are documented in this file.
-
-Current technical specifications, installation, and usage are documented in the [README](README.md).
 
 ## [2.2.0] - Dec 21, 2026
 
