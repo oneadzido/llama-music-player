@@ -120,4 +120,4 @@ Third-party license texts are included under `app/src/main/assets/licenses/`.
 Llama Music Player is licensed under the MIT License.
 See the [LICENSE](LICENSE) file for the full license text.
 
-Copyright (C) 2026 Richard Korbla Adzido.
+Copyright (C) 2026 Richard Korbla Adzido
