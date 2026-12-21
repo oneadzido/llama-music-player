@@ -1,15 +1,15 @@
-# Llama Music Player v2.2.0
+# Llama Music Player v2.2.1
 
 **Release date:** December 21, 2026
 
 ## Overview
 
-Version 2.2.0 refines the Eʋegbe playback-scope list with consistent initial capitalization across its folder, genre, artist, and album labels.
+Version 2.2.1 refines dialog action-button typography for a consistent regular-weight appearance.
 
 ## Changes
 
-- **Eʋegbe scope labels:** Presents folder, genre, artist, and album scope-list labels with an initial capital letter while retaining the established lowercase convention for header count strings.
+- **Dialog buttons:** Uses regular-weight text for dialog action buttons while preserving their existing layout, colors, and interactions.
 
 ## Compatibility
 
-Playback, playlist, folder-management, and other localization behavior remain unchanged.
+Playback, playlist, folder-management, localization, and other application behavior remain unchanged.

@@ -1,3 +1,18 @@
+## [2.2.1] - Dec 21, 2026
+
+### Overview
+
+Version 2.2.1 refines dialog action-button typography for a consistent regular-weight appearance.
+
+### Improved
+
+- **Dialog buttons:** Uses regular-weight text for dialog action buttons while preserving their existing layout, colors, and interactions.
+
+### Preserved
+
+- Existing dialog layouts, colors, animations, and interactions.
+- Playback, playlist, folder-management, and localization behavior.
+
 # Changelog
 
 All notable changes to Llama Music Player are documented in this file.
