@@ -4,6 +4,21 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.2.4] - Dec 22, 2026
+
+### Overview
+
+Version 2.2.4 gives playlist search a dedicated owner and presents the existing themed search controls in a floating window in landscape, avoiding the compressed inline search layout while retaining the portrait presentation.
+
+### Improved
+
+- **Playlist search:** Moves query handling, metadata matching, clear and submit actions, keyboard behavior, and themed presentation into `SearchHelper`. Landscape uses the same themed search controls in a floating window; portrait retains the inline search bar.
+
+### Preserved
+
+- The service-owned current playlist remains the source for filtering, and `PlaylistActivity` retains adapter, sorting, and playback-focus responsibilities.
+- Edge-to-edge immersive layout, existing search matching fields, and the portrait search presentation remain unchanged.
+
 ## [2.2.3] - Dec 21, 2026
 
 ### Overview

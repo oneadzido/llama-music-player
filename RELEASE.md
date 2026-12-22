@@ -1,17 +1,16 @@
-# Llama Music Player v2.2.3
+# Llama Music Player v2.2.4
 
-**Release date:** December 21, 2026
+**Release date:** December 22, 2026
 
 ## Overview
 
-Version 2.2.3 keeps playback information current while adaptive layouts hide the album-art carousel and resumes pending artwork transitions when the viewport returns.
+Version 2.2.4 gives playlist search a dedicated owner and presents the existing themed search controls in a floating window in landscape, avoiding the compressed inline search layout while retaining the portrait presentation.
 
 ## Changes
 
-- **Adaptive artwork presentation:** Preserves pending artwork reveals while the carousel is hidden and resumes them when a measurable viewport returns.
-- **Playback information:** Updates title, artist, and seek state from the latest service snapshot while artwork is hidden.
-- **Artwork resolution:** Distinguishes a confirmed no-art result from read/decode failures, and re-decodes artwork after cache eviction instead of treating a cache miss as proof that artwork is absent.
+- **Playlist search:** Moves search controls, query state, matching, clear and submit actions, keyboard behavior, and themed presentation into `SearchHelper`.
+- **Landscape search:** Reuses the same themed search bar in a floating window while the keyboard is active. The inline search bar is restored when returning to portrait.
 
 ## Compatibility
 
-The no-timeout artwork invariant, playback authority, playlist, folder-management, localization, and existing adaptive layout behavior remain unchanged.
+The service-owned current playlist remains authoritative. `PlaylistActivity` retains adapter updates, sorting, and playback-focus responsibilities. Edge-to-edge immersive layout, existing search fields, and portrait search behavior remain intact.
