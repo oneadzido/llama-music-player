@@ -4,12 +4,12 @@
 
 ## Overview
 
-Version 2.2.4 gives playlist search a dedicated owner and presents the existing themed search controls in a floating window in landscape, avoiding the compressed inline search layout while retaining the portrait presentation.
+Version 2.2.4 gives playlist search a dedicated owner and uses Android's native search dialog in constrained landscape layouts, avoiding the compressed inline search layout while retaining the themed search bar after dismissal.
 
 ## Changes
 
 - **Playlist search:** Moves search controls, query state, matching, clear and submit actions, keyboard behavior, and themed presentation into `SearchHelper`.
-- **Landscape search:** Reuses the same themed search bar in a floating window while the keyboard is active. The inline search bar is restored when returning to portrait.
+- **Landscape search:** Opens Android's native search dialog directly from the search button, with the system managing keyboard focus. The submitted query filters the service-owned playlist, and the themed search bar returns when the dialog is dismissed.
 
 ## Compatibility
 
