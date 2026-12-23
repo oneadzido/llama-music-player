@@ -4,6 +4,22 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.2.6] - Dec 23, 2026
+
+### Overview
+
+Version 2.2.6 restores the theme-derived muted colour for the Playlist search hint, matching the placeholder treatment used by the Metadata Editor.
+
+### Fixed
+
+- **Search hint colour:** Uses `ThemeHelper.getMutedThemeColorInt()` instead of a fixed grey, keeping the hint at the established reduced theme-colour intensity.
+- **Theme changes:** The existing search theme-application pathway reapplies the muted hint colour when the active theme changes.
+
+### Preserved
+
+- Search text colour, clear control, toolbar replacement, keyboard behavior, metadata matching, and the existing single-instance guard remain unchanged.
+
+
 ## [2.2.5] - Dec 23, 2026
 
 ### Overview

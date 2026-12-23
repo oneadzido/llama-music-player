@@ -1,17 +1,16 @@
-# Llama Music Player v2.2.5
+# Llama Music Player v2.2.6
 
 **Release date:** December 23, 2026
 
 ## Overview
 
-Version 2.2.5 makes the themed Playlist search bar consistently replace the normal toolbar whenever search is active, regardless of orientation or window size.
+Version 2.2.6 restores the theme-derived muted colour for the Playlist search hint, matching the placeholder treatment used by the Metadata Editor.
 
 ## Changes
 
-- **Consistent Playlist search:** The themed search bar takes the toolbar position in ordinary, landscape, and split-screen layouts. Closing search restores the normal toolbar.
-- **Consistent layout footprint:** The search bar uses the same overall vertical space as the toolbar, eliminating separate constrained and unconstrained presentation modes.
-- **Clear control:** A non-empty query is cleared on the first tap; tapping again with an empty field closes search.
+- **Search hint colour:** Uses `ThemeHelper.getMutedThemeColorInt()` so the hint follows the active theme at the same reduced intensity used by Metadata Editor hint fields.
+- **Theme updates:** The existing search theme-application pathway reapplies the muted hint colour when the application theme changes.
 
 ## Compatibility
 
-The themed in-app search field remains the only search interface; Android supplies the soft keyboard without fullscreen extract UI. The existing single-instance guard, service-owned playlist filtering, metadata matching, sorting, adapter updates, playback focus, and edge-to-edge immersive layout remain intact.
+The search field's text colour, clear control, toolbar replacement, keyboard behavior, search matching, and existing single-instance guard remain unchanged.
