@@ -113,6 +113,8 @@ Rules:
 17. Keyboard-driven window resizing while search is active must not cause the Activity to switch search presentation modes. Re-evaluate the mode after search closes and after relevant window, orientation, focus, or multi-window changes.
 18. Search uses the themed in-app input field and Android soft keyboard. Filtering is performed against the service-owned current playlist; `SearchHelper` does not become an owner of playlist data or sorting.
 19. Search activation continues to use the existing single-instance guard so repeated taps cannot create overlapping search sessions.
+20. The themed in-app search field is the only search interface. The Android IME may provide the keyboard, but fullscreen extract UI must be disabled so it never replaces the themed field.
+21. The clear control clears a non-empty query without closing search; when the query is already empty, activating the same control closes search and restores the appropriate toolbar layout.
 
 ## 8. Async work and lifecycle
 

@@ -12,11 +12,11 @@ Version 2.2.4 gives playlist search a dedicated owner and adapts its themed sear
 
 ### Improved
 
-- **Playlist search:** Moves query handling, metadata matching, clear and submit actions, keyboard behavior, and search presentation into `SearchHelper`. Unconstrained windows retain the themed inline search bar below the toolbar.
+- **Playlist search:** Moves query handling, metadata matching, clear and submit actions, keyboard behavior, and search presentation into `SearchHelper`. The clear control first empties a non-empty query and closes search on the next tap when the field is empty. Unconstrained windows retain the themed inline search bar below the toolbar.
 
 ### Fixed
 
-- **Constrained search layout:** Detects compact landscape and constrained multi-window layouts from the measured Activity window. While search is open, the normal toolbar is hidden and the themed search field takes its top position; closing search restores the toolbar. The search field requests the Android soft keyboard on the first tap without switching to a separate system search dialog.
+- **Constrained search layout:** Detects compact landscape and constrained multi-window layouts from the measured Activity window. While search is open, the normal toolbar is hidden and the themed search field takes its top position; closing search restores the toolbar. The themed search field requests only the Android soft keyboard; fullscreen IME extract UI is disabled so the themed field remains the sole search interface.
 
 ### Preserved
 
