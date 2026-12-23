@@ -4,6 +4,25 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.2.7] - Dec 23, 2026
+
+### Overview
+
+Version 2.2.7 closes a playback handoff gap when the active scope changes at or immediately after the end of a song.
+
+### Fixed
+
+- **Completed-song scope handoff:** Retains the completion state when end-of-queue handling rewinds the paused player to the beginning. A later scope change can now detect that the song has already completed and advance to a newly eligible successor instead of treating the rewound position as a mid-song pause.
+- **Queued completion callback:** Preserves the active player generation when its completion callback has already been posted to the main thread, allowing it to resolve against the newly committed scope instead of being discarded as stale.
+- **Playback intent:** Carries the completed session's play-or-pause intent through the deferred scope handoff, including when the completed song is excluded from the newly selected scope.
+- **Explicit replay and seek:** Clears the deferred completion handoff when the user explicitly resumes or seeks, so those actions are not mistaken for an unfinished scope transition.
+
+### Preserved
+
+- MediaPlayer completion remains authoritative; the service does not infer normal completion from the playback timer.
+- Scope changes while a track is playing remain non-invasive and do not invalidate the active MediaPlayer generation.
+- The service-owned full, scoped, and current playlist projections, repeat behavior, shuffle behavior, Grace Period handling, and empty-scope recovery remain in place.
+
 ## [2.2.6] - Dec 23, 2026
 
 ### Overview

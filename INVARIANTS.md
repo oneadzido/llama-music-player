@@ -57,7 +57,7 @@ Rules:
 4. A failed incoming candidate does not create a new Loose Tracks record or remain as a temporary queue entry.
 5. A failed incoming candidate does not remove an existing library record for the same path.
 6. If an incoming candidate cannot play, the service resolves a playable target from its normal playback queue and active scope.
-7. Completion from the active player generation is handled without estimating whether the media reached its end. It selects its successor according to scope, repeat mode, shuffle history, and queue rules; a pause committed before completion handling is preserved.
+7. Completion from the active player generation is handled without estimating whether the media reached its end. It selects its successor according to scope, repeat mode, shuffle history, and queue rules; a pause committed before completion handling is preserved. If completion reaches the end of the active scope, the service retains the completed state and prior playback intent even though the player is rewound for replay, so a later scope change can hand off to a newly eligible successor. Explicit resume or seek cancels that deferred handoff. A scope change also defers queue reconciliation when the active generation's completion callback is already queued, allowing that callback to remain authoritative.
 8. User pause, audio-focus interruption, Bluetooth pause, and service lifecycle state remain distinct inputs to playback intent.
 9. A valid prepared or paused song is not an empty-player state.
 10. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.

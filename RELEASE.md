@@ -1,16 +1,18 @@
-# Llama Music Player v2.2.6
+# Llama Music Player v2.2.7
 
 **Release date:** December 23, 2026
 
 ## Overview
 
-Version 2.2.6 restores the theme-derived muted colour for the Playlist search hint, matching the placeholder treatment used by the Metadata Editor.
+Version 2.2.7 fixes playback handoff when the active playback scope changes at or immediately after a song completes. Completion state and playback intent are retained long enough for the service to resolve the next eligible track in the newly selected scope.
 
 ## Changes
 
-- **Search hint colour:** Uses `ThemeHelper.getMutedThemeColorInt()` so the hint follows the active theme at the same reduced intensity used by Metadata Editor hint fields.
-- **Theme updates:** The existing search theme-application pathway reapplies the muted hint colour when the application theme changes.
+- **Queued completion callback:** Retains the active player generation when its completion callback is already posted to the main thread, allowing it to resolve against the newly committed scope.
+- **Completed-song scope handoff:** Preserves the completed state when end-of-queue handling rewinds the paused player, allowing a later scope change to advance to a newly eligible successor.
+- **Playback intent:** Carries the completed session's play-or-pause intent through deferred scope reconciliation, including when the completed song is not a member of the new scope.
+- **Explicit replay and seek:** Cancels the deferred completion handoff when the user explicitly resumes or seeks.
 
 ## Compatibility
 
-The search field's text colour, clear control, toolbar replacement, keyboard behavior, search matching, and existing single-instance guard remain unchanged.
+MediaPlayer completion remains authoritative. The service-owned full, scoped, and current playlist projections, repeat and shuffle behavior, Grace Period handling, and empty-scope recovery remain intact. No user data or library metadata format changes are introduced.
