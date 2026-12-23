@@ -112,6 +112,7 @@ Rules:
 15. Whenever Playlist search is active, the normal toolbar is hidden and the themed search bar occupies its position in every window size, orientation, and multi-window configuration.
 16. Closing search restores the normal toolbar and hides the search bar. The toolbar must not remain hidden after search ends.
 17. The themed search bar must retain a toolbar-equivalent vertical footprint in both ordinary and constrained layouts; its presentation must not depend on measured window-mode detection or change in response to keyboard-driven resizing.
+18. When the displayed song is retained as a Grace Period entry outside the active scope, its `PlaybackWindow` must not expose scoped neighbours. The first-song fallback used by scoped peek operations is provisional in this state; the carousel receives its next destination only when the service publishes the committed replacement target.
 18. Search uses the themed in-app input field and Android soft keyboard. Filtering is performed against the service-owned current playlist; `SearchHelper` does not become an owner of playlist data or sorting.
 19. Search activation continues to use the existing single-instance guard so repeated taps cannot create overlapping search sessions.
 20. The themed in-app search field is the only search interface. The Android IME may provide the keyboard, but fullscreen extract UI must be disabled so it never replaces the themed field.

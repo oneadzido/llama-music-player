@@ -4,6 +4,21 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.2.8] - Dec 23, 2026
+
+### Overview
+
+Version 2.2.8 prevents provisional album artwork from appearing when a scope change excludes the currently playing song. The carousel now waits for the service to resolve and publish the actual replacement target before transitioning.
+
+### Fixed
+
+- **Scope-handoff carousel:** Suppresses previous and next artwork neighbours while the displayed Grace Period song is outside the active scope. This prevents the first song in the new scope from appearing as an intermediate selection before the actual handoff destination is resolved.
+
+### Preserved
+
+- The outgoing song remains displayed while it finishes, and the existing scope-handoff candidate, repeat, shuffle, and completion rules continue to select the replacement.
+- The carousel transitions normally when the service publishes the committed replacement target; no provisional selection is introduced into playback state.
+
 ## [2.2.7] - Dec 23, 2026
 
 ### Overview
