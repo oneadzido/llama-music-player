@@ -1,16 +1,17 @@
-# Llama Music Player v2.2.4
+# Llama Music Player v2.2.5
 
-**Release date:** December 22, 2026
+**Release date:** December 23, 2026
 
 ## Overview
 
-Version 2.2.4 gives playlist search a dedicated owner and adapts the themed search layout to the available Activity window, preventing compression in constrained layouts while preserving the normal toolbar in unconstrained layouts.
+Version 2.2.5 makes the themed Playlist search bar consistently replace the normal toolbar whenever search is active, regardless of orientation or window size.
 
 ## Changes
 
-- **Playlist search:** Moves search controls, query state, matching, clear and submit actions, keyboard behavior, and themed presentation into `SearchHelper`.
-- **Adaptive search layout:** In compact landscape and constrained multi-window layouts, the normal toolbar is hidden while search is open and the themed search field takes its top position. The toolbar returns when search closes. In unconstrained layouts, the toolbar remains visible above the inline search field. The themed field requests only the Android soft keyboard; fullscreen IME extract UI is disabled so the themed field remains the sole search interface.
+- **Consistent Playlist search:** The themed search bar takes the toolbar position in ordinary, landscape, and split-screen layouts. Closing search restores the normal toolbar.
+- **Consistent layout footprint:** The search bar uses the same overall vertical space as the toolbar, eliminating separate constrained and unconstrained presentation modes.
+- **Clear control:** A non-empty query is cleared on the first tap; tapping again with an empty field closes search.
 
 ## Compatibility
 
-The service-owned current playlist remains authoritative. `PlaylistActivity` retains adapter updates, sorting, and playback-focus responsibilities. Edge-to-edge immersive layout, service-owned playlist filtering, and portrait search behavior remain intact. Window-mode detection uses the measured Activity window and is held stable while the keyboard is open.
+The themed in-app search field remains the only search interface; Android supplies the soft keyboard without fullscreen extract UI. The existing single-instance guard, service-owned playlist filtering, metadata matching, sorting, adapter updates, playback focus, and edge-to-edge immersive layout remain intact.

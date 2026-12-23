@@ -4,6 +4,23 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.2.5] - Dec 23, 2026
+
+### Overview
+
+Version 2.2.5 makes the themed Playlist search bar consistently replace the normal toolbar whenever search is active, regardless of orientation or window size.
+
+### Improved
+
+- **Consistent Playlist search:** The themed search bar now takes the toolbar position in ordinary, landscape, and split-screen layouts. Closing search restores the normal toolbar.
+- **Consistent layout footprint:** The search bar uses the same overall vertical space as the toolbar, eliminating separate constrained and unconstrained presentation modes.
+
+### Preserved
+
+- The clear control clears a non-empty query first and closes search when activated with an already-empty field.
+- The themed in-app search field remains the only search interface; Android supplies the soft keyboard without fullscreen extract UI.
+- The existing single-instance guard, metadata matching, service-owned playlist, sorting, adapter updates, playback focus, and edge-to-edge immersive layout remain intact.
+
 ## [2.2.4] - Dec 22, 2026
 
 ### Overview

@@ -108,13 +108,13 @@ Rules:
 12. An artwork read or decode failure is not evidence that a song has no embedded artwork. Only a completed lookup that finds no embedded picture permits the themed placeholder as the final artwork result. A cache miss after bitmap eviction requires another lookup; it is not a no-art result.
 13. For a changed song path, `NotificationController` retains the previous complete notification and media-session state until the new artwork lookup reaches a final result. New metadata and artwork are published together; an authoritative no-song state may clear the notification.
 14. Library discovery progress is not an authoritative playlist snapshot. `PlaylistActivity` does not add discovered songs individually and changes its queue from the completed service playlist publication.
-15. Playlist search presentation follows the measured Activity window: unconstrained layouts retain the toolbar above the themed search field; constrained landscape and multi-window layouts hide the toolbar while search is open so the search field takes its top position.
-16. Closing search restores the toolbar and the normal search-field visibility; the toolbar is not permanently removed or hidden in unconstrained layouts.
-17. Keyboard-driven window resizing while search is active must not cause the Activity to switch search presentation modes. Re-evaluate the mode after search closes and after relevant window, orientation, focus, or multi-window changes.
+15. Whenever Playlist search is active, the normal toolbar is hidden and the themed search bar occupies its position in every window size, orientation, and multi-window configuration.
+16. Closing search restores the normal toolbar and hides the search bar. The toolbar must not remain hidden after search ends.
+17. The themed search bar must retain a toolbar-equivalent vertical footprint in both ordinary and constrained layouts; its presentation must not depend on measured window-mode detection or change in response to keyboard-driven resizing.
 18. Search uses the themed in-app input field and Android soft keyboard. Filtering is performed against the service-owned current playlist; `SearchHelper` does not become an owner of playlist data or sorting.
 19. Search activation continues to use the existing single-instance guard so repeated taps cannot create overlapping search sessions.
 20. The themed in-app search field is the only search interface. The Android IME may provide the keyboard, but fullscreen extract UI must be disabled so it never replaces the themed field.
-21. The clear control clears a non-empty query without closing search; when the query is already empty, activating the same control closes search and restores the appropriate toolbar layout.
+21. The clear control clears a non-empty query without closing search; when the query is already empty, activating the same control closes search and restores the normal toolbar.
 
 ## 8. Async work and lifecycle
 
