@@ -58,15 +58,16 @@ Rules:
 5. A failed incoming candidate does not remove an existing library record for the same path.
 6. If an incoming candidate cannot play, the service resolves a playable target from its normal playback queue and active scope.
 7. Completion from the active player generation is handled without estimating whether the media reached its end. It selects its successor according to scope, repeat mode, shuffle history, and queue rules; a pause committed before completion handling is preserved. If completion reaches the end of the active scope, the service retains the completed state and prior playback intent even though the player is rewound for replay, so a later scope change can hand off to a newly eligible successor. Explicit resume or seek cancels that deferred handoff. A scope change also defers queue reconciliation when the active generation's completion callback is already queued, allowing that callback to remain authoritative.
-8. User pause, audio-focus interruption, Bluetooth pause, and service lifecycle state remain distinct inputs to playback intent.
-9. A valid prepared or paused song is not an empty-player state.
-10. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.
-11. The service's accepted `PAUSED` snapshot is the sole UI source for the frozen seek position. The periodic player UI writer updates position only while the service is `PLAYING`, and pause invalidates any in-flight MediaPlayer position read.
-12. During a seek-bar drag, intermediate progress is presentation-only; release submits one seek command to `MusicService`. The service remains the sole owner of the committed position and preserves pending seeks received during `PREPARING`.
-13. The startup “Just a moment” message begins only after permissions and the battery-optimization request are resolved. It ends only after the service publishes `READY`, `PAUSED`, or `PLAYING`, or explicitly completes initial restoration in the no-song `IDLE` state. An unresolved initial `IDLE` snapshot is not sufficient.
-14. An explicit `ACTION_INITIALIZE` client start and a null-intent sticky restart must restore the last committed full-playlist snapshot before background library reconciliation. The snapshot is a startup checkpoint; `MusicService` remains the sole authority for live playlist state.
-15. Every committed full-playlist change, including sorting, incoming admission, and removal of unavailable files, must update the persisted playlist snapshot. A deliberate library reset must clear it.
-16. Background library reconciliation must not clear or withhold the restored playlist. It publishes the reconciled service-owned result only after the background database/filesystem work completes.
+8. A scope change must not increment the generation of a retained `PAUSED` or `READY` MediaPlayer. Its completion listener is bound to the generation installed with that player, and pausing does not release or replace it. If reconciliation replaces the player or tears playback down, the normal transition path advances generation.
+9. User pause, audio-focus interruption, Bluetooth pause, and service lifecycle state remain distinct inputs to playback intent.
+10. A valid prepared or paused song is not an empty-player state.
+11. Play and Pause control availability follows whether the service has a valid prepared playback target; it is not inferred from `isPlaying()` alone.
+12. The service's accepted `PAUSED` snapshot is the sole UI source for the frozen seek position. The periodic player UI writer updates position only while the service is `PLAYING`, and pause invalidates any in-flight MediaPlayer position read.
+13. During a seek-bar drag, intermediate progress is presentation-only; release submits one seek command to `MusicService`. The service remains the sole owner of the committed position and preserves pending seeks received during `PREPARING`.
+14. The startup “Just a moment” message begins only after permissions and the battery-optimization request are resolved. It ends only after the service publishes `READY`, `PAUSED`, or `PLAYING`, or explicitly completes initial restoration in the no-song `IDLE` state. An unresolved initial `IDLE` snapshot is not sufficient.
+15. An explicit `ACTION_INITIALIZE` client start and a null-intent sticky restart must restore the last committed full-playlist snapshot before background library reconciliation. The snapshot is a startup checkpoint; `MusicService` remains the sole authority for live playlist state.
+16. Every committed full-playlist change, including sorting, incoming admission, and removal of unavailable files, must update the persisted playlist snapshot. A deliberate library reset must clear it.
+17. Background library reconciliation must not clear or withhold the restored playlist. It publishes the reconciled service-owned result only after the background database/filesystem work completes.
 
 ## 5. Library and storage
 

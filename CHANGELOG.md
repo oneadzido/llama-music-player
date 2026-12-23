@@ -8,12 +8,13 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 2.2.7 closes a playback handoff gap when the active scope changes at or immediately after the end of a song.
+Version 2.2.7 closes playback handoff gaps when the active scope changes at or after song completion, including when the current player was paused before the scope change.
 
 ### Fixed
 
 - **Completed-song scope handoff:** Retains the completion state when end-of-queue handling rewinds the paused player to the beginning. A later scope change can now detect that the song has already completed and advance to a newly eligible successor instead of treating the rewound position as a mid-song pause.
 - **Queued completion callback:** Preserves the active player generation when its completion callback has already been posted to the main thread, allowing it to resolve against the newly committed scope instead of being discarded as stale.
+- **Paused-player generation:** Preserves the generation owned by an existing `PAUSED` or `READY` MediaPlayer when a scope changes but the current song remains eligible. The same player's completion listener therefore remains valid if playback is resumed later; a real replacement or teardown still advances the generation through its normal transition.
 - **Playback intent:** Carries the completed session's play-or-pause intent through the deferred scope handoff, including when the completed song is excluded from the newly selected scope.
 - **Explicit replay and seek:** Clears the deferred completion handoff when the user explicitly resumes or seeks, so those actions are not mistaken for an unfinished scope transition.
 
