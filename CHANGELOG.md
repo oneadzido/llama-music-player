@@ -4,6 +4,21 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.2.9] - Dec 23, 2026
+
+### Overview
+
+Version 2.2.9 restores end truncation for long Playlist search hints and centralizes shared interface colours in Android resources while preserving the established appearance.
+
+### Fixed
+
+- **Playlist search hint truncation:** Keeps the single-line search hint ellipsized at the end when its text exceeds the available field width.
+
+### Improved
+
+- **Release keep-rule coverage:** Documents the search helper and newer application classes in the explicit R8 keep-rule section. The existing package-wide safety rule remains unchanged.
+- **Shared colour resources:** Moves repeated interface colours and the selectable theme palette into Android resources, then resolves programmatic view colours through the existing ThemeHelper API. Existing colour values and palette order are preserved.
+
 ## [2.2.8] - Dec 23, 2026
 
 ### Overview
