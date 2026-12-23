@@ -8,16 +8,19 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 2.2.8 prevents provisional album artwork from appearing when a scope change excludes the currently playing song. The carousel now waits for the service to resolve and publish the actual replacement target before transitioning.
+Version 2.2.8 prevents provisional carousel artwork from appearing during a Grace Period scope handoff. The service publishes no neighbour paths for an out-of-scope display song, and the carousel reveals the actual committed replacement directly while retaining already-rendered outgoing artwork.
 
 ### Fixed
 
-- **Scope-handoff carousel:** Suppresses previous and next artwork neighbours while the displayed Grace Period song is outside the active scope. This prevents the first song in the new scope from appearing as an intermediate selection before the actual handoff destination is resolved.
+- **Grace Period carousel window:** Stops deriving previous and next artwork destinations from a song that is no longer a member of the active scope. The scoped peek helpers retain their existing transport fallback behavior; only the carousel publication omits invalid neighbours.
+- **Committed-target transition:** Uses the full-slot commit only when the incoming song is the actual neighbour in the previously published window. A scope handoff to a different resolved target uses the existing artwork-gated reveal, so the first song in the new scope cannot flash before the actual target.
+- **Outgoing artwork continuity:** Retains already-rendered neighbour images locally in the carousel while the same Grace Period song remains displayed. Unresolved slots remain hidden rather than receiving placeholders. Retained images are presentation-only.
 
 ### Preserved
 
-- The outgoing song remains displayed while it finishes, and the existing scope-handoff candidate, repeat, shuffle, and completion rules continue to select the replacement.
-- The carousel transitions normally when the service publishes the committed replacement target; no provisional selection is introduced into playback state.
+- `PlaybackSnapshot` and `PlaybackWindow` remain immutable and unchanged in structure.
+- `MusicService` remains the sole playback and queue authority; omitted neighbour paths are not transport or swipe destinations.
+- Grace Period playback, successor resolution, generation handling, repeat and shuffle behavior, and artwork decode gating remain intact.
 
 ## [2.2.7] - Dec 23, 2026
 

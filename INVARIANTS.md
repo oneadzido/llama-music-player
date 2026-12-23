@@ -112,11 +112,11 @@ Rules:
 15. Whenever Playlist search is active, the normal toolbar is hidden and the themed search bar occupies its position in every window size, orientation, and multi-window configuration.
 16. Closing search restores the normal toolbar and hides the search bar. The toolbar must not remain hidden after search ends.
 17. The themed search bar must retain a toolbar-equivalent vertical footprint in both ordinary and constrained layouts; its presentation must not depend on measured window-mode detection or change in response to keyboard-driven resizing.
-18. When the displayed song is retained as a Grace Period entry outside the active scope, its `PlaybackWindow` must not expose scoped neighbours. The first-song fallback used by scoped peek operations is provisional in this state; the carousel receives its next destination only when the service publishes the committed replacement target.
 18. Search uses the themed in-app input field and Android soft keyboard. Filtering is performed against the service-owned current playlist; `SearchHelper` does not become an owner of playlist data or sorting.
 19. Search activation continues to use the existing single-instance guard so repeated taps cannot create overlapping search sessions.
 20. The themed in-app search field is the only search interface. The Android IME may provide the keyboard, but fullscreen extract UI must be disabled so it never replaces the themed field.
 21. The clear control clears a non-empty query without closing search; when the query is already empty, activating the same control closes search and restores the normal toolbar.
+22. When the displayed song is retained for the Grace Period but is outside the active scope, its `PlaybackWindow` contains no previous or next paths. The carousel may retain already-rendered outgoing neighbour images locally, but those images are presentation-only and must never become swipe or transport destinations. When the committed replacement is not a neighbour in the outgoing window, the carousel reveals the actual replacement directly; it must not transition through a provisional first or last scoped song.
 
 ## 8. Async work and lifecycle
 
