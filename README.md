@@ -77,7 +77,7 @@ It targets **Android 17 (API 37)**.
 - **Change songs:** Swipe left or right across the album art, or tap Previous or Next.
 - **Adjust volume:** Swipe up or down along the edge of the album art.
 - **Manage favorites:** Double-tap the album art, or tap the heart control in the player or playlist.
-- **Browse or search tracks:** Open **PLAYLIST** and type in the search field.
+- **Browse or search tracks:** Open **PLAYLIST** and tap the search control to filter tracks as you type.
 - **Sort tracks:** Open **PLAYLIST** and tap **SORT**.
 - **Import music folders:** Open **MANAGER** and tap **IMPORT FOLDER**.
 - **Choose a playback scope:** Open **MANAGER** and tap **SCOPE**.

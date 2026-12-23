@@ -4,13 +4,13 @@
 
 ## Overview
 
-Version 2.2.4 gives playlist search a dedicated owner and uses Android's native search dialog in constrained landscape layouts, avoiding the compressed inline search layout while retaining the themed search bar after dismissal.
+Version 2.2.4 gives playlist search a dedicated owner and adapts the themed search layout to the available Activity window, preventing compression in constrained layouts while preserving the normal toolbar in unconstrained layouts.
 
 ## Changes
 
 - **Playlist search:** Moves search controls, query state, matching, clear and submit actions, keyboard behavior, and themed presentation into `SearchHelper`.
-- **Landscape search:** Opens Android's native search dialog directly from the search button, with the system managing keyboard focus. The submitted query filters the service-owned playlist, and the themed search bar returns when the dialog is dismissed.
+- **Adaptive search layout:** In compact landscape and constrained multi-window layouts, the normal toolbar is hidden while search is open and the themed search field takes its top position. The toolbar returns when search closes. In unconstrained layouts, the toolbar remains visible above the inline search field. The field requests the Android soft keyboard directly on activation; no separate system search dialog is used.
 
 ## Compatibility
 
-The service-owned current playlist remains authoritative. `PlaylistActivity` retains adapter updates, sorting, and playback-focus responsibilities. Edge-to-edge immersive layout, existing search fields, and portrait search behavior remain intact.
+The service-owned current playlist remains authoritative. `PlaylistActivity` retains adapter updates, sorting, and playback-focus responsibilities. Edge-to-edge immersive layout, service-owned playlist filtering, and portrait search behavior remain intact. Window-mode detection uses the measured Activity window and is held stable while the keyboard is open.

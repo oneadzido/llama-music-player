@@ -8,20 +8,21 @@ Current technical specifications, installation, and usage are documented in the 
 
 ### Overview
 
-Version 2.2.4 gives playlist search a dedicated owner and uses Android's native search dialog in constrained landscape layouts, avoiding the compressed inline search layout while retaining the themed search bar after the system dialog is dismissed.
+Version 2.2.4 gives playlist search a dedicated owner and adapts its themed search layout to the available Activity window, preventing the search field from being compressed in constrained layouts.
 
 ### Improved
 
-- **Playlist search:** Moves query handling, metadata matching, clear and submit actions, keyboard behavior, and search presentation into `SearchHelper`. Portrait retains the themed inline search bar.
+- **Playlist search:** Moves query handling, metadata matching, clear and submit actions, keyboard behavior, and search presentation into `SearchHelper`. Unconstrained windows retain the themed inline search bar below the toolbar.
 
 ### Fixed
 
-- **Landscape search activation:** Opens Android's native search dialog directly from the search button, allowing the system to present and focus the keyboard on the first tap. The submitted query is applied to the service-owned playlist, and the themed search bar returns when the system dialog is dismissed.
+- **Constrained search layout:** Detects compact landscape and constrained multi-window layouts from the measured Activity window. While search is open, the normal toolbar is hidden and the themed search field takes its top position; closing search restores the toolbar. The search field requests the Android soft keyboard on the first tap without switching to a separate system search dialog.
 
 ### Preserved
 
 - The service-owned current playlist remains the source for filtering, and `PlaylistActivity` retains adapter, sorting, and playback-focus responsibilities.
-- Edge-to-edge immersive layout, existing search matching fields, and the portrait search presentation remain unchanged.
+- Unconstrained layouts retain the normal toolbar and inline search placement; keyboard-driven resizing does not change the active search layout mode.
+- Edge-to-edge immersive layout, existing search matching fields, and the themed input presentation remain intact.
 
 ## [2.2.3] - Dec 21, 2026
 
