@@ -1,6 +1,6 @@
 # Llama Music Player v2.2.9
 
-**Release date:** December 23, 2026
+**Release date:** December 24, 2026
 
 ## Overview
 
