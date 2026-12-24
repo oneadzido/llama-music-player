@@ -1,19 +1,20 @@
-## [2.3.0] - Dec 24, 2026
-
-### Overview
-
-Version 2.3.0 refines placeholder alignment in Playlist search and the Metadata Editor, keeping hint spacing independent from the editable text and cursor position.
-
-### Fixed
-
-- **Playlist search hint alignment:** Anchors the hint text 1dp after the cursor and retains the 2dp clearance at the inner right border. Overflow remains end-ellipsized within the available width instead of centering the truncated text.
-- **Metadata Editor lyrics placeholder:** Adds a 1dp leading inset to the “No lyrics” hint only. The lyrics content, insertion cursor, multiline editing, and scrolling retain their existing layout behavior.
-
 # Changelog
+
 
 All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
+
+## [2.3.0] - Dec 24, 2026
+
+### Overview
+
+Version 2.3.0 improves placeholder and insertion-cursor alignment in Playlist search and the Metadata Editor. Empty-field cursors now align with their hints, while normal centered text entry and editing behaviour are preserved.
+
+### Fixed
+
+- **Playlist search hint alignment:** Positions the hint 1dp after the cursor and maintains 1dp clearance from the inner right border. Overflow remains end-ellipsized within the available width, without centering the truncated text.
+- **Metadata Editor hint and cursor alignment:** Keeps the six single-line metadata hints visually centered while placing the empty-field cursor immediately before each hint with a 1dp gap. Restores the original centered text alignment when text is entered. The multiline “No lyrics” hint also retains a 1dp cursor-to-hint gap without changing lyrics text positioning or scrolling.
 
 ## [2.2.9] - Dec 23, 2026
 

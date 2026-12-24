@@ -4,12 +4,13 @@
 
 ## Overview
 
-Version 2.3.0 refines placeholder alignment in Playlist search and the Metadata Editor, keeping hint spacing independent from the editable text and cursor position.
+Version 2.3.0 refines placeholder and insertion-cursor alignment in Playlist search and the Metadata Editor while preserving normal text entry and editing behavior.
 
 ## Changes
 
-- **Playlist search hint alignment:** Anchors the hint text 1dp after the cursor and retains the 2dp clearance at the inner right border. Overflow remains end-ellipsized within the available width instead of centering the truncated text.
-- **Metadata Editor lyrics placeholder:** Adds a 1dp leading inset to the “No lyrics” hint only. The lyrics content, insertion cursor, multiline editing, and scrolling retain their existing layout behavior.
+- **Playlist search hint alignment:** Positions the hint 1dp after the cursor and maintains 1dp clearance from the inner right border. Overflow remains end-ellipsized within the available width, without centering the truncated text.
+- **Metadata Editor single-line fields:** Keeps the Title, Artist, Album, Year, Genre, and Track hints visually centered while placing the empty-field cursor immediately before each hint with a 1dp gap. Restores the original centered text alignment when text is entered.
+- **Metadata Editor lyrics placeholder:** Maintains a 1dp gap between the insertion cursor and the “No lyrics” hint, accounting for the cursor drawable width. Lyrics text positioning, multiline editing, and scrolling remain unchanged.
 
 ## Compatibility
 
