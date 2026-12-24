@@ -8,6 +8,8 @@ Version 2.3.0 refines placeholder and insertion-cursor alignment in Playlist sea
 
 ## Changes
 
+- **First-tap cursor visibility:** Reasserts the native insertion cursor after Android completes the field touch event, applying the same focus-aware behavior across all six single-line metadata fields and lyrics while retaining native editing and selection behavior.
+
 - **Playlist search hint alignment:** Positions the hint 1dp after the cursor and maintains 1dp clearance from the inner right border. Overflow remains end-ellipsized within the available width, without centering the truncated text.
 - **Metadata Editor single-line fields:** Keeps the Title, Artist, Album, Year, Genre, and Track hints visually centered while placing the empty-field cursor immediately before each hint with a 1dp gap. Restores the original centered text alignment when text is entered.
 - **Metadata Editor lyrics placeholder:** Maintains a 1dp gap between the insertion cursor and the “No lyrics” hint, accounting for the cursor drawable width. Lyrics text positioning, multiline editing, and scrolling remain unchanged.
