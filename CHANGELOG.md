@@ -15,8 +15,8 @@ Version 2.3.0 improves placeholder and insertion-cursor alignment in Playlist se
 
 - **First-tap metadata cursor visibility:** Reasserts the native insertion cursor after the EditText has completed its touch event. The same post-touch focus check applies to all six single-line fields and lyrics, preserving native caret placement, selection, and horizontal-swipe handling.
 
-- **Playlist search hint alignment:** Positions the hint 1dp after the cursor and maintains 1dp clearance from the inner right border. Overflow remains end-ellipsized within the available width, without centering the truncated text.
-- **Metadata Editor hint and cursor alignment:** Keeps the six single-line metadata hints visually centered while placing the empty-field cursor immediately before each hint with a 1dp gap. Restores the original centered text alignment when text is entered. The multiline “No lyrics” hint also retains a 1dp cursor-to-hint gap without changing lyrics text positioning or scrolling.
+- **Playlist search hint alignment:** Places the hint immediately after the cursor, with no additional gap, and maintains 1dp clearance from the inner right border. Overflow remains end-ellipsized within the available width, without centering the truncated text.
+- **Metadata Editor hint and cursor alignment:** Keeps the six single-line metadata hints visually centered while placing the empty-field cursor immediately before each hint with no additional gap. Restores the original centered text alignment when text is entered. The multiline “No lyrics” hint also has no additional cursor-to-hint gap without changing lyrics text positioning or scrolling.
 
 ## [2.2.9] - Dec 23, 2026
 
