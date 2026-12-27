@@ -5,6 +5,34 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.3.1] - Dec 27, 2026
+
+### Overview
+
+Version 2.3.1 modernizes Android activity, permission, back-navigation, display, and window APIs while preserving the established playback architecture and absolute filesystem-path identity.
+
+### Improved
+
+- **Activity results and permissions:** Replaces deprecated activity-result and permission callbacks with lifecycle-registered AndroidX Activity Result launchers. Existing document-picker grants, gallery selection, battery-optimization handling, and permission outcomes retain their existing processing paths.
+- **Back navigation:** Routes system back actions through `OnBackPressedDispatcher` while preserving each screen's existing exit and navigation behavior.
+- **Edge-to-edge windows:** Centralizes activity and full-screen dialog system-bar configuration and safe-inset handling in `WindowHelper`.
+- **Display orientation:** Uses current display and display-mode APIs instead of deprecated default-display metrics calls.
+- **Parcelable compatibility:** Uses `IntentCompat` for typed parcelable retrieval across supported Android versions.
+- **Playlist adapter bridge:** Removes obsolete deprecation markers from the adapter-position bridge methods while retaining their compatibility behavior.
+- **SAF song identity:** Removes filename-and-size similarity as a way to associate a selected document with an existing song. A path is retained only when resolved from the selected URI or confirmed by the exact URI association already stored in the database.
+- **Folder identity:** Uses the shared primary/removable-storage URI resolver, enforces directory boundaries for folder-to-file mapping, and skips unresolved folder scans instead of guessing from folder names.
+- **MediaStore folder queries:** Escapes literal `LIKE` wildcard characters in filesystem paths so folder names containing `%`, `_`, or backslashes cannot broaden a scan.
+- **File-change cache:** Stores the file's actual last-modified timestamp and checks both timestamp and size instead of storing elapsed process time.
+
+### Preserved
+
+- Absolute filesystem paths remain the canonical song identity for playback, library membership, and file operations. The legacy MediaStore path column remains in use where required for that identity.
+- MusicService remains the playback authority; existing library, playlist, folder, metadata, and locale behavior is retained.
+
+### Compatibility
+
+- Deprecated platform calls remain only where needed for canonical path identity, pre-API 26 audio-focus and notification support, pre-API 35 system-bar compatibility, or preservation of the Bluetooth disconnect route-state check.
+
 ## [2.3.0] - Dec 24, 2026
 
 ### Overview
