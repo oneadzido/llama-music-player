@@ -4,6 +4,22 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.3.3] - Dec 27, 2026
+
+### Overview
+
+Version 2.3.3 restores reuse of previously granted document access in Metadata Editor and reports playlist synchronization using actual snapshot changes.
+
+### Fixed
+
+- **Persisted document permissions:** Checks existing persisted read/write grants before relying on provider capability queries or attempting to reacquire access.
+- **Playlist-sync progress:** Keeps the overlay labelled “Syncing playlist” during the synchronization operation and counts only unique song paths added to or removed from the committed snapshot. Folder-discovery totals are not reported as synchronized songs.
+
+### Preserved
+
+- Absolute filesystem paths remain the canonical song identity; document URIs remain access references.
+- Existing playback, playlist, folder-management, metadata, and locale behavior is retained.
+
 ## [2.3.2] - Dec 27, 2026
 
 ### Overview
