@@ -8,8 +8,8 @@ Version 2.3.3 restores reliable reuse of previously granted Storage Access Frame
 
 ## Fixed
 
-- **Persisted file access:** Recognizes an existing persisted read/write document grant before attempting to reacquire permission or requesting the user to select the file again. This avoids treating an available grant as missing when a document provider reports incomplete write capabilities.
-- **Playlist-sync progress:** Keeps the overlay labelled “Syncing playlist” throughout the synchronization operation and reports only unique song paths added to or removed from the committed snapshot. Folder-discovery counts are no longer presented as synchronized songs.
+- **Persisted file access:** Reuses the exact file-path-associated URI holding a persisted read/write grant, including when a legacy duplicate in Loose Tracks retains the grant. Existing grants are checked before provider capability queries, and temporary provider failures no longer erase the saved URI mapping.
+- **Playlist-sync progress:** Keeps the overlay labelled “Syncing playlist” throughout the synchronization operation and reports only unique song paths added to or removed from the committed snapshot. Folder-discovery and startup cache-population counts are not presented as synchronized songs.
 
 ## Preserved
 
