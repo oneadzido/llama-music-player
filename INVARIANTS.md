@@ -24,6 +24,8 @@ These rules define state ownership and observable behavior across the Llama Musi
 3. An index is valid only for the exact list snapshot from which it was obtained.
 4. Title, artist, album, display text, and transient indices are not song identity.
 5. A SAF URI and its resolved path must refer to the same file. An unresolved URI must not be paired with an unrelated path.
+6. Metadata Editor path association requires a path resolved from the selected URI or an exact URI-to-path association already stored in the database; display-name and file-size similarity are not identity evidence.
+7. Folder membership is determined by normalized path boundaries, not folder-name prefixes. An unresolved folder URI is not converted into a guessed filesystem path.
 
 ## 3. Playlist projections
 
@@ -50,6 +52,8 @@ Rules:
 13. Playlist refresh producers and consumers use the shared `BroadcastTranslator.ACTION_REFRESH_PLAYLIST` value; `PlaylistManager.ACTION_PLAYLIST_REFRESH` remains an alias rather than a separate action string.
 
 ## 4. Playback state
+
+Volume-boundary input is handled by `MusicPlayer` and sends commands through `MusicService`. At zero music-stream volume, a further volume-down key action or downward volume gesture pauses active playback. At maximum music-stream volume, a volume-up key action or upward volume gesture resumes paused playback when the normal focus and readiness checks permit it.
 
 1. `MusicService` is the only playback authority. UI, notification, Bluetooth, headset, and media-session actions send commands to it.
 2. MediaPlayer operations are serialized on the service's player execution context.
@@ -143,3 +147,4 @@ Rules:
 1. Internal broadcast events are package-scoped and protected by the app's signature-level `com.ark.llama.permission.INTERNAL_BROADCAST` permission. Receivers enforce that permission; Android 13 and later registrations are additionally `RECEIVER_NOT_EXPORTED`.
 2. Internal broadcasts deliver events and requests, not authoritative playback state. Playback clients reconcile from `MusicService` and its published snapshots; broadcast extras do not supersede service-owned state.
 3. Components use `BroadcastTranslator.sendInternalBroadcast()` for this channel rather than emitting unprotected implicit broadcasts directly.
+4. Typed in-process events are registered and posted through `BroadcastTranslator` and greenrobot EventBus; they do not replace service-owned playback state.

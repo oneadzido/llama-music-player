@@ -80,22 +80,21 @@ When launched from `MusicPlayer`, the editor target comes from the service's cur
 
 ### Application services and communication
 
-`LlamaMusicPlayer` initializes application-wide facilities. `BroadcastTranslator` carries typed in-process events. `NavigationController` coordinates navigation actions and button groups. `NotificationController` publishes media-session and notification state. `BluetoothReceiver` translates supported headset events into service commands.
+`LlamaMusicPlayer` initializes application-wide facilities. `BroadcastTranslator` coordinates package-scoped Android broadcasts and typed in-process events delivered through greenrobot EventBus. `NavigationController` coordinates navigation actions and button groups. `NotificationController` publishes media-session and notification state. `BluetoothReceiver` translates supported headset events into service commands.
 
 `ToastManager` presents transient and persistent progress messages. `OverlayManager` coordinates blocking dim-and-spinner overlays for operations that require them, such as metadata reads and playlist sorting; folder updates use non-blocking progress feedback and NavigationController button state instead. `PermissionChecker` and `StorageAccessHelper` centralize access checks and storage grants.
 
 ### Internal event channel and command delivery
 
-`BroadcastTranslator` is the application boundary for internal broadcast events. Internal broadcasts are sent with the application's package set explicitly and require the app-defined signature-level `com.ark.llama.permission.INTERNAL_BROADCAST` permission. Receivers are registered with that permission on supported Android versions; on Android 13 and later they are additionally registered as `RECEIVER_NOT_EXPORTED`. This keeps the event channel scoped to the application and prevents unrelated applications from injecting or receiving these internal events. Components that need to communicate through this channel use `sendInternalBroadcast()` rather than sending an unprotected implicit broadcast directly.
+`BroadcastTranslator` coordinates two internal event paths: package-scoped Android broadcasts and typed in-process events delivered through greenrobot EventBus. Internal broadcasts set the application package explicitly and use the app-defined signature-level `com.ark.llama.permission.INTERNAL_BROADCAST` permission. Receivers enforce that permission and, on Android 13 and later, are additionally registered as `RECEIVER_NOT_EXPORTED`. EventBus registration and posting are delegated through the same translator so components use a consistent event boundary.
 
-The broadcast channel carries event notifications and requests; it does not replace service ownership or the bound-service interface. Playback state remains authoritative in `MusicService`, and clients reconcile their presentation from service snapshots and service-owned playlist data rather than treating broadcast extras as an independent playback state.
+These event paths carry notifications and requests; they do not replace the bound-service interface or service-owned state. Playback state remains authoritative in `MusicService`, and clients reconcile their presentation from service snapshots and service-owned playlist data rather than treating event payloads as an independent playback state.
 
 Playlist refresh requests use the single `BroadcastTranslator.ACTION_REFRESH_PLAYLIST` action (`REFRESH_PLAYLIST`). `PlaylistManager.ACTION_PLAYLIST_REFRESH` is an alias of that constant, so producers and consumers share the same action value instead of maintaining separate spellings.
 
 ### Seek interaction
 
 `MusicPlayer` keeps intermediate seek-bar drag updates local to the presentation: it updates the elapsed-time label while the user is dragging, but does not send each progress change to `MusicService`. When the user releases the seek bar, it submits one final seek position. `MusicService` serializes the request through its main/player execution paths, updates the committed position and playback checkpoint, and publishes the resulting playback snapshot. If a seek arrives while the player is `PREPARING`, the service retains it as a pending seek and applies it through the existing preparation flow. This reduces redundant MediaPlayer operations and snapshot/persistence traffic without moving playback authority into the Activity.
-
 
 ## Activity and dialog ownership
 
@@ -128,3 +127,19 @@ Activities bind and unbind from the service according to their lifecycle. Servic
 3. `MusicService` publishes a `PlaybackSnapshot` and `PlaybackWindow` for the current playback state.
 4. `MusicPlayer`, `PlaylistActivity`, notifications, and the carousel render those service-owned values.
 5. User actions are sent to the owning service or manager; UI surfaces do not directly operate the media player.
+
+## Source-tree responsibilities
+
+The Java source tree is kept directly in `com.ark.llama`; the application does not split these classes into Java subpackages.
+
+| Area | Source classes | Responsibility |
+|---|---|---|
+| Application and playback | `LlamaMusicPlayer`, `MusicService`, `MusicPlayer`, `Song`, `PlaybackSnapshot`, `PlaybackWindow`, `PlaybackScope` | Application initialization, playback authority, player interface, song data, immutable playback publications, and scope definition. |
+| Artwork and media presentation | `AlbumArtCarousel`, `AlbumArtCache`, `NotificationController`, `BluetoothReceiver` | Artwork decoding and transitions, shared artwork caching, notification and media-session presentation, and headset event handling. |
+| Library and playlists | `MusicLibrary`, `PlaylistManager`, `SongDatabase`, `PlaylistActivity`, `PlaylistAdapter`, `FolderManager`, `FolderAdapter`, `StorageObserver`, `StorageAccessHelper` | Local library snapshots, database persistence, folder scanning and access, playlist presentation, and storage-change synchronization. |
+| Metadata | `MetadataEditor`, `MetadataReader`, `MetadataWriter`, `CharacterMapper` | Metadata editing workflow, tag and artwork reading and writing, and fallback character interpretation. |
+| Audio effects | `EqualizerActivity`, `EqualizerManager`, `PresetDialog` | Audio-effect controls, audio-session effect configuration, and preset selection. |
+| Appearance and dialogs | `ThemeManager`, `ThemeHelper`, `ThemeDialog`, `LanguageManager`, `LanguageDialog`, `CreditsDialog` | Persisted theme and locale selection, shared view styling, and project credits. |
+| Navigation, events, and interaction support | `BroadcastTranslator`, `NavigationController`, `SearchHelper`, `SingleInstanceGuard`, `ToastManager`, `OverlayManager`, `PermissionChecker`, `EdgeScrollHelper`, `LayoutHelper`, `ScreenOrientationHelper`, `WindowHelper`, `FontAwesome` | Typed event delivery, navigation state, playlist search, guarded single-instance actions, progress and overlays, permission checks, scrolling, layout and window support, and icon rendering. |
+
+The resource tree contains the five activity layouts and reusable row layouts, drawable and animation resources, shared values and dimensions, the seventeen localized string sets, and the platform locale configuration. Bundled assets contain the Font Awesome font and third-party license texts.

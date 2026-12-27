@@ -1,9 +1,24 @@
 # Changelog
 
-
 All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
+
+## [2.3.2] - Dec 27, 2026
+
+### Overview
+
+Version 2.3.2 refines playback gesture behavior at the system volume limits, keeping playback controls synchronized when playback resumes or reaches zero volume.
+
+### Fixed
+
+- **Playback gesture volume feedback:** Shows the volume toast when an upward playback gesture resumes playback from zero volume.
+- **Pause at minimum volume:** Pressing volume down or continuing a downward volume gesture at zero volume pauses active playback, including when zero volume was set outside the app.
+
+### Preserved
+
+- The existing volume-up behavior at maximum volume, playback gesture handling, and system volume controls remain in place.
+- `MusicService` remains the playback authority; the changes do not alter playlist ownership or playback architecture.
 
 ## [2.3.1] - Dec 27, 2026
 
@@ -19,10 +34,6 @@ Version 2.3.1 modernizes Android activity, permission, back-navigation, display,
 - **Display orientation:** Uses current display and display-mode APIs instead of deprecated default-display metrics calls.
 - **Parcelable compatibility:** Uses `IntentCompat` for typed parcelable retrieval across supported Android versions.
 - **Playlist adapter bridge:** Removes obsolete deprecation markers from the adapter-position bridge methods while retaining their compatibility behavior.
-- **SAF song identity:** Removes filename-and-size similarity as a way to associate a selected document with an existing song. A path is retained only when resolved from the selected URI or confirmed by the exact URI association already stored in the database.
-- **Folder identity:** Uses the shared primary/removable-storage URI resolver, enforces directory boundaries for folder-to-file mapping, and skips unresolved folder scans instead of guessing from folder names.
-- **MediaStore folder queries:** Escapes literal `LIKE` wildcard characters in filesystem paths so folder names containing `%`, `_`, or backslashes cannot broaden a scan.
-- **File-change cache:** Stores the file's actual last-modified timestamp and checks both timestamp and size instead of storing elapsed process time.
 
 ### Preserved
 
@@ -113,7 +124,6 @@ Version 2.2.6 restores the theme-derived muted colour for the Playlist search hi
 ### Preserved
 
 - Search text colour, clear control, toolbar replacement, keyboard behavior, metadata matching, and the existing single-instance guard remain unchanged.
-
 
 ## [2.2.5] - Dec 23, 2026
 
@@ -250,7 +260,6 @@ Version 2.1.8 refines Eʋegbe shuffle and credits wording, standardizes the meta
 - Existing translations and locale-specific wording outside the requested changes.
 - Playback, playlist, folder-management, metadata-editing, and equalizer behavior.
 
-
 ## [2.1.7] - Dec 20, 2026
 
 ### Overview
@@ -271,7 +280,6 @@ Version 2.1.7 updates localization across all seventeen supported languages and 
 
 - Existing playback, playlist, folder-management, metadata-editing, and equalizer behavior outside the documented localization changes.
 - Approved Eʋegbe terminology and application identity strings.
-
 
 ## [2.1.6] - Dec 19, 2026
 
@@ -396,7 +404,6 @@ Version 2.0.7 keeps active startup synchronization feedback in the selected app 
 - Metadata writes continue to use the selected file's existing SAF URI and write-permission checks.
 - MusicService remains the authority for playlist membership and playback state.
 
-
 ## [2.0.6] - Dec 16, 2026
 
 ### Overview
@@ -449,7 +456,6 @@ Version 2.0.4 refines transient-message timing so brief confirmations remain con
 - Existing sort, playback-scope, repeat, shuffle, and metadata-editing behavior.
 - MusicService remains the authority for playlist membership, favorite state, and playback.
 
-
 ## [2.0.3] - Dec 16, 2026
 
 ### Overview
@@ -501,7 +507,6 @@ Version 2.0.1 keeps playback-scope song counts aligned with the service-owned fu
 - Scope counts are calculated against the full playlist, not only the currently selected scope.
 - Existing genre, artist, album, folder, and loose-track filter enumeration remains backed by MusicLibrary.
 
-
 ## [2.0.0] - Dec 15, 2026
 
 ### Overview
@@ -521,7 +526,6 @@ Version 2.0.0 commits playlist favorite changes immediately and protects them fr
 - MusicService remains the authority for playlist and favorite state.
 - Favorite database writes remain targeted and transactional; no full library scan is introduced.
 - Existing playback, scope, and three-tier playlist behavior.
-
 
 ## [1.9.9] - Dec 15, 2026
 
@@ -688,7 +692,6 @@ Version 1.9.1 keeps the folder-sync progress toast visible for the full duration
 - Existing persistent progress toast presentation and Folder Manager update controls. Folder updates no longer acquire a blocking OverlayManager reason.
 - MusicService playback authority and existing playlist, scope, and queue behavior.
 
-
 ## [1.9.0] - Dec 13, 2026
 
 ### Overview
@@ -726,7 +729,6 @@ Version 1.8.9 publishes playback identity, metadata, timing, transport state, an
 - Keeps an empty service display identity authoritative; MusicPlayer applies its no-song state without publishing a synthetic player update of its own.
 
 ### Preserved
-
 
 - MusicService as the sole playback authority, the existing Java/MediaPlayer state machine, the dedicated player HandlerThread, and established playback command/event pathways.
 - Existing playback generations, publication revisions, queue, scope, grace-period, resume, and notification behavior outside the coordinated display and equalizer paths.
@@ -766,7 +768,6 @@ Version 1.8.7 keeps Loose Tracks available during Folder Manager updates, preser
 
 ### Preserved
 
-
 - Existing SAF folder selection, permission handling, loose-track storage, and playlist scanning behavior outside the corrected update path.
 - MusicService as the sole playback authority and the established service-owned resume protocol.
 - The three-slot carousel, themed placeholders, and normal artwork loading for a loaded song.
@@ -791,7 +792,6 @@ Version 1.8.6 applies one shared, per-host, per-destination guard to dialog pres
 
 ### Preserved
 
-
 - Existing click-debounce intervals remain a separate tap-throttling layer.
 - Dialog contents, selection callbacks, activity intents, request codes, navigation flags, and transition behavior remain intact.
 - Action buttons that do not open a dialog or activity retain their existing action-specific behavior and in-flight protections.
@@ -815,7 +815,6 @@ Version 1.8.5 applies the editable metadata cursor and focus contract and binds 
 
 ### Preserved
 
-
 - Metadata values, field order, validation, save handling, field scrolling, and read-only presentation.
 - Playback-window ownership in MusicService, carousel transition timing, neighbour preloading, and placeholder fallback.
 
@@ -832,7 +831,6 @@ Version 1.8.4 standardizes toast text alignment across activities and provides a
 - Displayed the resolved placeholder in the previous, current, and next carousel slots, as well as the reveal overlay, whenever embedded artwork is unavailable.
 
 ### Preserved
-
 
 - Activity-specific toast placement, overlay lifecycle, reattachment, fading, and dismissal behavior.
 - Carousel paging, shared artwork caching, real-art neighbour decoding, reveal timing, and commit handling.
@@ -859,7 +857,6 @@ Version 1.8.3 fixes incoming-file playback across Playback Scopes. Explicitly re
 
 ### Preserved
 
-
 - Playback Scope definition and persistence remain unchanged.
 - Existing Grace Period and next-evaluation behavior remain responsible for retaining and evaluating the song.
 - Genuine empty-scope/no-song presentation and normal cold-start restoration remain unchanged when there is no explicit incoming request.
@@ -882,10 +879,8 @@ Version 1.8.2 unifies top-bar layout across supporting Activities and all five D
 
 ### Preserved
 
-
 - Music Player and its layout, ThemeHelper, `importFolderButton`, insets, and existing dimension resources remain untouched.
 - Dialog-specific behavior and second-row header-control behavior remain separate from top-bar layout.
-
 
 ## [1.8.1] - Dec 05, 2026
 
@@ -954,7 +949,6 @@ Version 1.8.0 updates the Android toolchain and API target to 37 and includes re
 
 ### Preserved
 
-
 - Existing playback, playlist, sorting, equalizer, album-art, metadata editing, folder selection, and localization implementations.
 - The metadata writer's temporary-copy, backup, verification, and restore-on-failure flow.
 - Existing database records and the API 23 minimum supported platform.
@@ -972,7 +966,6 @@ Version 1.7.0 localizes the metadata-loading progress count using the active app
 - The progress fraction remains the overlay body; `ToastManager` continues composing the localized title and body with its existing middle-dot separator.
 
 ### Preserved
-
 
 - The existing `ToastManager` title/body composition and Android text-rendering path.
 - Genre selection, metadata extraction, progress throttling, cancellation, heartbeat, and completion handling.
@@ -992,7 +985,6 @@ A loaded song in PAUSED or READY state is saved for later restoration but no lon
 - Player state is saved before teardown so the loaded song remains available for restoration when the app is opened again.
 
 ### Preserved
-
 
 - Active background playback and its notification.
 - The existing saved-state restoration path for a loaded song.
@@ -1018,7 +1010,6 @@ It also removes stale playback notifications when the app task is dismissed with
   In `PAUSED` or `READY`, it explicitly clears the playback notification and stops the service while retaining the saved player state for a later restore.
 
 ### Preserved
-
 
 - The reset uses the existing `LIBRARY_RESET` handling path and existing stop/idle transition methods; no new methods were added.
 - Both library-only and factory reset paths clear scope state because both reset the library.
@@ -1046,7 +1037,6 @@ The service remains the authority for playback state, while the playlist screen 
   Playback goes idle only when the new scope is empty.
 
 ### Preserved
-
 
 - All ten playlist sort options and existing playback controls.
 - Equalizer sound processing, presets, and saved settings.
@@ -1084,7 +1074,6 @@ It also improves the player layout in resized windows so the timer is shown only
 
 ### Preserved
 
-
 - All ten playlist sort options and existing playback controls.
 - Equalizer sound processing, presets, and saved settings.
 - Album-art loading and carousel transitions.
@@ -1105,7 +1094,6 @@ The timer row appears only when the complete row fits.
 - Split-screen resizing re-evaluates timer visibility using the current measured section and timer dimensions.
 
 ### Preserved
-
 
 - Full-size layout, short wide-landscape docking, album-art sizing thresholds, and the existing transport-row toast lane.
 - The 1.6.4 player resynchronization, theme and language recreation handling, button dimensions, playback-scope behaviour, and ProGuard rules.
@@ -1152,7 +1140,6 @@ It also tightens the header and language buttons from 76dp to 68dp.
 
 ### Preserved
 
-
 - No change to the 1.6.3 top-bar buttons: they stay floored at 84dp, with no padding change.
 - No change to the 1.6.2 fixes: cold start still restores paused to READY, dialog window context and locale lifecycle still stay fixed, and equalizer and playback parameters still stay preserved across audio-session rebuilds.
 - No change to scope matching, repeat, shuffle, sort, search filtering, favorite persistence, or click debounce.
@@ -1185,7 +1172,6 @@ Top-bar buttons get 84dp, header and language buttons get 76dp, with no padding 
   Short names such as EN no longer collapse to about 40dp.
 
 ### Preserved
-
 
 - No change to the 1.6.2 fixes: cold start still restores paused to READY, dialog window context and locale lifecycle still stay fixed, and equalizer and playback parameters still stay preserved across audio-session rebuilds.
 - No change to scope matching, repeat, shuffle, sort, search filtering, favorite persistence, or click debounce.
@@ -1224,7 +1210,6 @@ Third, it preserves the equalizer and playback parameters across audio-session r
 
 ### Preserved
 
-
 - No change to the 1.6.1 fixes: playback still does not auto-resume when it should stay paused, and a sticky restart still re-seeds the playlist behind the notification and prepares the last song to `READY` without starting playback.
 - No change to scope matching, repeat, shuffle, sort, search filtering, favorite persistence, or click debounce.
 - No change to ProGuard rules.
@@ -1259,7 +1244,6 @@ Then, it fixes a separate concern: the notification's Play button works after a 
 
 ### Preserved
 
-
 - No change to the 1.6.0 fix: the playback scope dialog still opens on the current scope.
 - No change to the 1.5.9 fixes: the cold-start auto-start commit, the narrow-landscape docking gate and seek-bar hide, the artist-group centering, or the seek-bar drawable rename.
 - No change to scope matching, repeat, shuffle, sort, search filtering, favorite persistence, or click debounce.
@@ -1281,7 +1265,6 @@ Version 1.6.0 does one thing: the playback scope dialog now opens on the current
   A target already in view never scrolls, and the scroll is an instant jump, not an animation, so the dialog opens on the selection.
 
 ### Preserved
-
 
 - No change to the 1.5.9 fixes: the cold-start auto-start commit, the narrow-landscape docking gate and seek-bar hide, the artist-group centering, or the seek-bar drawable rename.
 - No change to scope matching, repeat, shuffle, sort, search filtering, favorite persistence, or click debounce.
@@ -1327,7 +1310,6 @@ It also renames the seek-bar progress drawable to say what it is: the enabled-st
   There is no visual change: the drawable itself is untouched, only its name says which state it draws.
 
 ### Preserved
-
 
 - No change to scope matching, repeat, shuffle, sort, search filtering, favorite persistence, or click debounce.
 - No change to the theme and language dialog behaviour from 1.5.8, or to the notification commit rule: one commit per transition, through `broadcastUpdate()`.
@@ -1401,7 +1383,6 @@ These failures were reported on TECNO Camon 20 Pro (HiOS), where a theme, preset
 
 ### Preserved
 
-
 - No change to scope matching, repeat, shuffle, sort, search filtering, favorite persistence, or click debounce.
 - No change to the intentional Reset button, which still writes the default pitch and speed directly and does not go through attach.
 - Language changes still recreate each subscribed activity immediately; `locale` is still deliberately absent from the configChanges set, so a system language change still recreates the activity and rebuilds the wrapped base context.
@@ -1431,7 +1412,6 @@ Version 1.5.7 focuses the current song after hiding search, and preserves the eq
 
 ### Preserved
 
-
 - No change to search filtering, sort, `focusCurrentSong()` itself, or the double `performSearch("")` call in `hideSearch()`.
 - No change to the intentional Reset button, which still writes the default pitch and speed directly and does not go through attach.
 - No change to scope matching, repeat, shuffle, favorite persistence, or click debounce.
@@ -1459,7 +1439,6 @@ Version 1.5.6 fixes a stale-target end-of-song deadlock after a playback rebuild
   No new service evaluation logic was added for this refresh; the mechanism already existed in the service.
 
 ### Preserved
-
 
 - No change to scope matching, repeat, shuffle, sort, search, favorite persistence, or click debounce.
 - Playlist refresh remains suppressed during genre loading and user scrolling, as before.
@@ -1508,7 +1487,6 @@ All license texts now live under `app/src/main/assets/licenses/`.
   `onCompletion()` now resolves the next song from `mScopedPlaylist`, and `reconcilePlaybackAfterScopeChange()` keeps the current and pending songs aligned with the new scope.
 
 ### Preserved
-
 
 - The existing jaudiotagger and FontAwesome entries and license texts remain unchanged.
 - The application's MIT license remains the license for Llama Music Player itself; the Apache license applies to greenrobot.
@@ -1580,7 +1558,6 @@ Version 1.5.4 addresses playback-scope matching when Android exposes the same sh
 - `PlaylistActivity.onMetadataUpdatedEvent()` — preserves raw unchanged fields and favorite state, then updates only the affected row.
 
 ### Preserved
-
 
 - The service remains the owner of playback scope and playback state.
 - The current and pending songs may remain in the active queue only while a valid in-scope transition is being completed.

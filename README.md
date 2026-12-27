@@ -7,7 +7,7 @@ It combines background playback, playlist and folder management, audio effects, 
 [![Android](https://img.shields.io/badge/Android-6.0%2B-brightgreen.svg)](https://developer.android.com)
 [![Privacy](https://img.shields.io/badge/Privacy-Policy-blue.svg)](PRIVACY.md)
 
-[![Download Latest Release APK](https://img.shields.io/badge/Download-Latest_Release_APK-brightgreen?style=for-the-badge&logo=android&logoColor=white)](https://github.com/oneadzido/llama-music-player/releases/latest/download/LlamaMusicPlayer-2.3.1.apk)
+[![Download Latest Release APK](https://img.shields.io/badge/Download-Latest_Release_APK-brightgreen?style=for-the-badge&logo=android&logoColor=white)](https://github.com/oneadzido/llama-music-player/releases/latest/download/LlamaMusicPlayer-2.3.2.apk)
 
 [![Build](https://github.com/oneadzido/llama-music-player/actions/workflows/main.yml/badge.svg)](https://github.com/oneadzido/llama-music-player/actions/workflows/main.yml)
 
@@ -73,9 +73,9 @@ It targets **Android 17 (API 37)**.
 
 ## Using the app
 
-- **Play or pause:** Swipe up or down in the centre of the album art, or tap the transport controls.
+- **Play or pause:** Swipe up or down in the centre of the album art, or tap the transport controls. Resuming from zero volume restores the playback volume and displays the volume toast.
 - **Change songs:** Swipe left or right across the album art, or tap Previous or Next.
-- **Adjust volume:** Swipe up or down along the edge of the album art.
+- **Adjust volume:** Swipe up or down along the edge of the album art. When the player is active, another volume-down key press or downward volume gesture at zero pauses playback; a volume-up key press or upward volume gesture at maximum resumes paused playback.
 - **Manage favorites:** Double-tap the album art, or tap the heart control in the player or playlist.
 - **Browse or search tracks:** Open **PLAYLIST** and tap the search control to filter tracks as you type.
 - **Sort tracks:** Open **PLAYLIST** and tap **SORT**.
@@ -101,7 +101,7 @@ The manifest also declares service and audio-related permissions used for backgr
 ## Project documentation
 
 - [Current release](RELEASE.md) — version and included capabilities.
-- [Project reference](CHANGELOG.md) — current feature summary.
+- [Changelog](CHANGELOG.md) — release history and notable changes.
 - [Architecture](ARCHITECTURE.md) — application components, responsibilities, communication, and playback design.
 - [Engineering invariants](INVARIANTS.md) — state ownership and behavioral contracts.
 - [Privacy policy](PRIVACY.md) — data handling and permissions.

@@ -1,15 +1,10 @@
-
 # Privacy Policy for Llama Music Player
 
-**Last Updated:** December 19, 2026
-
----
+**Last Updated:** December 27, 2026
 
 ## Overview
 
 This document describes how Llama Music Player handles application data and device permissions.
-
----
 
 ## No Data Collection
 
@@ -17,8 +12,6 @@ Llama Music Player does **not** collect, transmit, or store any personal informa
 
 Llama does not request your name, email address, or any other personally identifiable information.
 It does not monitor your location, gather device identifiers, access your contacts, messages, or call history, or integrate with any advertising or analytics network.
-
----
 
 ## On-Device Storage and Backup
 
@@ -43,11 +36,9 @@ The seventeen languages the app ships are resource folders bundled in the APK.
 No translation service, API key, or network call is involved.
 Selecting a language changes the display strings on your device; it does not tell anyone anything about you.
 
-The app's own components communicate with each other through in-process events delivered by greenrobot EventBus.
-These events carry the same information a broadcast receiver would have carried - a song title, a playback position, a UI state - and they never leave the app's process.
-No event is sent over the network, and no event is logged to a remote service.
-
----
+The app's own components communicate through typed in-process events delivered by greenrobot EventBus and package-scoped Android broadcasts protected by the app's signature-level permission.
+These mechanisms carry internal application events such as playback updates and UI requests.
+They are not analytics or telemetry channels, and the app does not send event data to a remote service.
 
 ## Permissions
 
@@ -66,8 +57,6 @@ Android presents runtime permission requests when the related feature needs acce
 Each permission is used for the feature described above.
 The app does not use these grants to collect or transmit personal information.
 
----
-
 ## Third-Party Services
 
 Llama Music Player integrates **no third-party analytics, advertising, or tracking services**.
@@ -81,8 +70,6 @@ The app uses three open-source libraries:
 All three libraries operate entirely on your device and do not transmit any data.
 greenrobot EventBus dispatches events in memory, inside the app's own process; it has no network capability and is not configured to use one.
 
----
-
 ## Security
 
 The app has no account system, analytics endpoint, or advertising network.
@@ -90,23 +77,17 @@ Its database and preferences are stored in application storage.
 Android's optional system backup may copy app data according to the device's backup settings; the app does not control that service.
 Your selected folders, music files, and playback preferences remain managed through Android and the device's storage permissions.
 
-The app's components communicate through in-process events that stay inside the app's own memory; these events are never written to storage, logged, or transmitted.
-
----
+The app's internal event mechanisms are used for local component communication, not remote reporting. The application does not operate an event-collection endpoint or transmit these internal events to the developer.
 
 ## Children's Privacy
 
 Llama Music Player does not collect any personal information from any user, including children under the age of 13.
 The app contains no social features, user accounts, or mechanisms for data collection.
 
----
-
 ## Policy Updates
 
 This privacy policy may be revised from time to time.
 Any updates are reflected by the "Last Updated" date at the top of this document.
-
----
 
 ## Contact
 
@@ -114,7 +95,5 @@ If you have any questions about this privacy policy, please reach out to the dev
 
 **Richard Korbla Adzido**
 oneadzido@gmail.com
-
----
 
 **Llama Music Player respects your privacy.**
