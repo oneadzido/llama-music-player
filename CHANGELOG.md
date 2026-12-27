@@ -13,7 +13,7 @@ Version 2.3.3 restores reuse of previously granted document access in Metadata E
 ### Fixed
 
 - **Persisted document permissions:** Reuses the exact path-associated URI holding a persisted read/write grant, including when a legacy Loose Tracks duplicate retains it. Temporary provider failures no longer erase the saved URI mapping.
-- **Playlist-sync progress:** Keeps the overlay labelled “Syncing playlist” during the synchronization operation and counts only unique song paths added to or removed from the committed snapshot. Folder-discovery and startup cache-population totals are not reported as synchronized songs.
+- **Playlist-sync progress:** Keeps the overlay labelled “Syncing playlist” during the synchronization operation and counts only unique song paths added to or removed from the committed snapshot. Folder-discovery and startup cache-population totals are not reported as synchronized songs; every successful sync displays a localized “Playlist synced” toast after the persistent overlay is cleared, regardless of the number of changes.
 
 ### Preserved
 
