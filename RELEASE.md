@@ -1,17 +1,17 @@
-# Llama Music Player v2.3.3
+# Llama Music Player v2.3.4
 
 **Release date:** December 28, 2026
 
 ## Overview
 
-Version 2.3.3 restores reliable reuse of previously granted Storage Access Framework permissions in Metadata Editor and makes playlist-sync progress reflect actual snapshot changes.
+Version 2.3.4 corrects Eʋegbe metadata placeholder capitalization and unifies playlist synchronization messages across the app.
 
 ## Fixed
 
-- **Persisted file access:** Reuses the exact file-path-associated URI holding a persisted read/write grant, including when a legacy duplicate in Loose Tracks retains the grant. Existing grants are checked before provider capability queries, and temporary provider failures no longer erase the saved URI mapping.
-- **Playlist-sync progress:** Keeps the overlay labelled “Syncing playlist” throughout the synchronization operation and reports only unique song paths added to or removed from the committed snapshot. Folder-discovery and startup cache-population counts are not presented as synchronized songs; after the persistent overlay is cleared, every successful sync displays a localized “Playlist synced” toast, regardless of the number of changes.
+- **Eʋegbe metadata placeholders:** Capitalizes the artist, album, and genre unknown-value labels consistently with the title label.
+- **Playlist synchronization messages:** Uses one shared progress string and one shared completion string across Folder Manager, library, and service synchronization flows, removing duplicate resources in all locales. The Eʋegbe completion wording is “Hagbalẽ la wɔ yeye”.
 
 ## Preserved
 
-- Absolute filesystem paths remain the canonical identity for songs and file operations; document URIs remain access references.
-- `MusicService` remains the playback authority. Folder discovery and playlist reconciliation remain separate stages; existing playback, playlist, folder-management, metadata, and locale behavior is otherwise unchanged.
+- Playlist synchronization behavior remains unchanged; only the shared resource names and locale definitions are consolidated.
+- Existing playback, playlist, folder-management, metadata, and locale behavior is otherwise unchanged.
