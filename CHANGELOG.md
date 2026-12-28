@@ -4,7 +4,7 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
-## [2.3.3] - Dec 27, 2026
+## [2.3.3] - Dec 28, 2026
 
 ### Overview
 
