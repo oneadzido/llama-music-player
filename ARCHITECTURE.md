@@ -143,3 +143,4 @@ The Java source tree is kept directly in `com.ark.llama`; the application does n
 | Navigation, events, and interaction support | `BroadcastTranslator`, `NavigationController`, `SearchHelper`, `SingleInstanceGuard`, `ToastManager`, `OverlayManager`, `PermissionChecker`, `EdgeScrollHelper`, `LayoutHelper`, `ScreenOrientationHelper`, `WindowHelper`, `FontAwesome` | Typed event delivery, navigation state, playlist search, guarded single-instance actions, progress and overlays, permission checks, scrolling, layout and window support, and icon rendering. |
 
 The resource tree contains the five activity layouts and reusable row layouts, drawable and animation resources, shared values and dimensions, the seventeen localized string sets, and the platform locale configuration. Bundled assets contain the Font Awesome font and third-party license texts.
+

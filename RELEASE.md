@@ -1,18 +1,19 @@
-# Llama Music Player v2.3.4
+# Llama Music Player v2.3.5
 
-**Release date:** December 28, 2026
+**Release date:** December 29, 2026
 
 ## Overview
 
-Version 2.3.4 corrects Ewe metadata placeholder capitalization, unifies playlist synchronization messages, and aligns Metadata Editor artwork loading with the player carousel.
+Version 2.3.5 restores distinct Folder Manager search feedback, reports the committed song-change count during automatic synchronization, and defers genre metadata progress until playlist synchronization confirmation has finished displaying.
 
 ## Fixed
 
-- **Eʋegbe metadata placeholders:** Capitalizes the artist, album, and genre unknown-value labels consistently with the title label.
-- **Playlist synchronization messages:** Uses one shared progress string and one shared completion string across Folder Manager, library, and service synchronization flows, removing duplicate resources in all locales. The Eʋegbe completion wording is “Hagbalẽ la wɔ yeye”.
-- **Metadata Editor artwork loading:** Keeps the artwork preview hidden while metadata is loading and displays the themed placeholder only after the loaded file is confirmed to have no embedded artwork, matching the player carousel.
+- **Metadata-loading feedback:** Delays the “Loading metadata” progress overlay until the “Playlist synced” toast has disappeared, followed by a 500 ms transition gap. Metadata processing continues during the delay, and the pending overlay is cancelled if processing finishes first.
+- **Folder Manager update progress:** Restores “Searching folders • X songs found” for user-triggered folder updates. Automatic service synchronization continues to use the shared “Syncing playlist” message, with one shared “Playlist synced” completion message.
+- **Automatic synchronization count:** Displays the number of songs actually changed in the committed library snapshot alongside “Syncing playlist” during automatic storage reconciliation. Files scanned or cache-loaded are not counted as synced songs.
 
 ## Preserved
 
-- Playlist synchronization behavior remains unchanged; only the shared resource names and locale definitions are consolidated.
+- Genre extraction, playlist synchronization, and their completion behavior remain unchanged; only progress feedback presentation is adjusted.
 - Existing playback, playlist, folder-management, metadata, and locale behavior is otherwise unchanged.
+
