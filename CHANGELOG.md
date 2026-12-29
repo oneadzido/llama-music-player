@@ -1,5 +1,9 @@
 # Changelog
 
+All notable changes to Llama Music Player are documented in this file.
+
+Current technical specifications, installation, and usage are documented in the [README](README.md).
+
 ## [2.3.5] - Dec 29, 2026
 
 ### Overview
@@ -15,12 +19,6 @@ Version 2.3.5 restores distinct Folder Manager search feedback, reports the comm
 ### Preserved
 
 - Genre extraction and playlist synchronization behavior remain unchanged; only progress feedback presentation is adjusted.
-
-
-All notable changes to Llama Music Player are documented in this file.
-
-Current technical specifications, installation, and usage are documented in the [README](README.md).
-
 ## [2.3.4] - Dec 28, 2026
 
 ### Overview
