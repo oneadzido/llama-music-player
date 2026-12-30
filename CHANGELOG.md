@@ -4,6 +4,20 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.3.8] - Dec 30, 2026
+
+### Overview
+
+Version 2.3.8 keeps the Metadata Editor MODIFY permission-resolution overlay visible for a minimum of 250 ms, matching the playlist sorting overlay. The permission-resolution toast remains temporary.
+
+### Changed
+
+- **Metadata Editor overlay duration:** Holds the permission-resolution overlay for at least 250 ms from the start of the MODIFY permission check, preventing a brief flash when resolution completes quickly. The delay is scheduled on the main thread and does not block permission resolution.
+
+### Preserved
+
+- The permission-resolution toast remains temporary and is displayed above the overlay. Existing background resolution, URI reuse, and SAF fallback behavior are retained.
+
 ## [2.3.7] - Dec 30, 2026
 
 ### Overview

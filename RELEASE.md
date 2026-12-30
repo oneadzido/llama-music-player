@@ -1,17 +1,16 @@
-# Llama Music Player v2.3.7
+# Llama Music Player v2.3.8
 
 **Release date:** December 30, 2026
 
 ## Overview
 
-Version 2.3.7 improves Metadata Editor permission reuse and corrects Folder Manager validation so folder scans require persisted read access rather than write access.
+Version 2.3.8 keeps the Metadata Editor MODIFY permission-resolution overlay visible for a minimum of 250 ms, matching the playlist sorting overlay.
 
-## Fixed
+## Changed
 
-- **Metadata Editor permission reuse:** Checks for an existing persisted writable URI before repeating document resolution. Automatically resolved tree-backed document URIs are saved for subsequent editor opens. The existing automatic resolution path remains primary, with the SAF picker retained as its fallback.
-- **Folder Manager access validation:** Validates selected folders against persisted read permission for scans. Folder discovery and playlist synchronization do not require write access; Metadata Editor write operations continue to require persisted read/write permission.
+- **Metadata Editor overlay duration:** Holds the permission-resolution overlay for at least 250 ms from the start of the MODIFY permission check, preventing a brief flash when resolution completes quickly. The delay is scheduled on the main thread and does not block permission resolution.
 
 ## Preserved
 
-- Permission resolution and URI persistence for Metadata Editor MODIFY remain on the background metadata executor with the existing progress feedback and overlap protection.
-- Existing playlist scan, folder selection, playback, metadata editing, and locale behavior is otherwise retained.
+- The permission-resolution toast remains temporary and is displayed above the overlay.
+- Existing background permission resolution, URI reuse, SAF fallback, folder scanning, playlist synchronization, and localization behavior are retained.
