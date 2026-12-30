@@ -148,4 +148,3 @@ Volume-boundary input is handled by `MusicPlayer` and sends commands through `Mu
 2. Internal broadcasts deliver events and requests, not authoritative playback state. Playback clients reconcile from `MusicService` and its published snapshots; broadcast extras do not supersede service-owned state.
 3. Components use `BroadcastTranslator.sendInternalBroadcast()` for this channel rather than emitting unprotected implicit broadcasts directly.
 4. Typed in-process events are registered and posted through `BroadcastTranslator` and greenrobot EventBus; they do not replace service-owned playback state.
-

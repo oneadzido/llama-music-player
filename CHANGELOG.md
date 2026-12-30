@@ -4,6 +4,20 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.3.6] - Dec 30, 2026
+
+### Overview
+
+Version 2.3.6 moves Metadata Editor write-permission and stored-URI resolution for MODIFY to the background metadata executor, with visible progress feedback and protection against overlapping attempts.
+
+### Fixed
+
+- **Metadata Editor responsiveness:** Resolves the selected or stored writable URI and persists its mapping off the main thread when MODIFY is tapped. Displays a localized wait toast and progress overlay during resolution, prevents overlapping attempts, and returns to the existing edit or SAF selection flow when resolution completes.
+
+### Preserved
+
+- The current-session URI remains preferred over path-based recovery. Existing folder-backed and persisted URI recovery, write-permission checks, and SAF fallback behavior are retained.
+
 ## [2.3.5] - Dec 29, 2026
 
 ### Overview
@@ -5056,4 +5070,3 @@ Version 2.0.0 commits playlist favorite changes immediately and protects them fr
 - MusicService remains the authority for playlist and favorite state.
 - Favorite database writes remain targeted and transactional; no full library scan is introduced.
 - Existing playback, scope, and three-tier playlist behavior.
-
