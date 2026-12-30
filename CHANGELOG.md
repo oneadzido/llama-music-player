@@ -4,6 +4,22 @@ All notable changes to Llama Music Player are documented in this file.
 
 Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.3.7] - Dec 30, 2026
+
+### Overview
+
+Version 2.3.7 improves Metadata Editor permission reuse and corrects Folder Manager validation so folder scans require persisted read access rather than write access.
+
+### Fixed
+
+- **Metadata Editor permission reuse:** Checks for an existing persisted writable URI before repeating document resolution. Automatically resolved tree-backed document URIs are saved for subsequent editor opens. The existing automatic resolution path remains primary, with the SAF picker retained as its fallback.
+- **Folder Manager access validation:** Validates selected folders against persisted read permission for scans. Folder discovery and playlist synchronization do not require write access; Metadata Editor write operations continue to require persisted read/write permission.
+
+### Preserved
+
+- Permission resolution and URI persistence for Metadata Editor MODIFY remain on the background metadata executor with the existing progress feedback and overlap protection.
+- Existing playlist scan, folder selection, playback, metadata editing, and locale behavior is otherwise retained.
+
 ## [2.3.6] - Dec 30, 2026
 
 ### Overview
@@ -33,6 +49,7 @@ Version 2.3.5 restores distinct Folder Manager search feedback, reports the comm
 ### Preserved
 
 - Genre extraction and playlist synchronization behavior remain unchanged; only progress feedback presentation is adjusted.
+
 ## [2.3.4] - Dec 28, 2026
 
 ### Overview
@@ -5070,3 +5087,4 @@ Version 2.0.0 commits playlist favorite changes immediately and protects them fr
 - MusicService remains the authority for playlist and favorite state.
 - Favorite database writes remain targeted and transactional; no full library scan is introduced.
 - Existing playback, scope, and three-tier playlist behavior.
+
