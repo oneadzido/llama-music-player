@@ -10,7 +10,7 @@ Version 2.3.9 aligns dialog status-bar presentation with the application backgro
 
 ### Fixed
 
-- **Dialog status-bar colour:** Updates the shared dialog window helper so dialog status-bar areas use the same application background colour as the activities. Activity window configuration remains unchanged.
+- **Dialog status-bar colour:** Explicitly enables system-bar background drawing and clears translucent-status handling on dialog windows before applying the application background colour. This addresses the framework dialog theme not inheriting the application theme system-bar drawing flag. Activity window configuration remains unchanged.
 
 - **Metadata Editor MODIFY interaction:** Disables MODIFY immediately after the existing single-instance guard is acquired. The action button is restored when edit mode is entered or when permission resolution and file-picker attempts return without entering edit mode, preventing repeated requests without leaving the control disabled.
 
