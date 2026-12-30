@@ -1,8 +1,22 @@
 # Changelog
 
-All notable changes to Llama Music Player are documented in this file.
+All notable changes to Llama Music Player are documented in this file. Current technical specifications, installation, and usage are documented in the [README](README.md).
 
-Current technical specifications, installation, and usage are documented in the [README](README.md).
+## [2.3.9] - Dec 30, 2026
+
+### Overview
+
+Version 2.3.9 aligns dialog status-bar presentation with the application background and prevents repeated Metadata Editor MODIFY requests while permission resolution or file selection is in progress.
+
+### Fixed
+
+- **Dialog status-bar colour:** Updates the shared dialog window helper so dialog status-bar areas use the same application background colour as the activities. Activity window configuration remains unchanged.
+
+- **Metadata Editor MODIFY interaction:** Disables MODIFY immediately after the existing single-instance guard is acquired. The action button is restored when edit mode is entered or when permission resolution and file-picker attempts return without entering edit mode, preventing repeated requests without leaving the control disabled.
+
+### Preserved
+
+- Existing dialog inset handling, activity system-bar behaviour, background permission resolution, URI reuse, SAF fallback, and metadata update flow are retained.
 
 ## [2.3.8] - Dec 30, 2026
 
@@ -5101,4 +5115,3 @@ Version 2.0.0 commits playlist favorite changes immediately and protects them fr
 - MusicService remains the authority for playlist and favorite state.
 - Favorite database writes remain targeted and transactional; no full library scan is introduced.
 - Existing playback, scope, and three-tier playlist behavior.
-

@@ -1,16 +1,19 @@
-# Llama Music Player v2.3.8
+# Llama Music Player v2.3.9
 
 **Release date:** December 30, 2026
 
 ## Overview
 
-Version 2.3.8 keeps the Metadata Editor MODIFY permission-resolution overlay visible for a minimum of 250 ms, matching the playlist sorting overlay.
+Version 2.3.9 aligns dialog status-bar presentation with the application background and prevents repeated Metadata Editor MODIFY requests while permission resolution or file selection is in progress.
 
-## Changed
+## Fixed
 
-- **Metadata Editor overlay duration:** Holds the permission-resolution overlay for at least 250 ms from the start of the MODIFY permission check, preventing a brief flash when resolution completes quickly. The delay is scheduled on the main thread and does not block permission resolution.
+- **Dialog status-bar colour:** Updates the shared dialog window helper so dialog status-bar areas use the same application background colour as the activities. Activity window configuration remains unchanged.
+
+## Improved
+
+- **Metadata Editor MODIFY interaction:** Disables MODIFY immediately after the existing single-instance guard is acquired. The action button is restored when edit mode is entered or when permission resolution and file-picker attempts return without entering edit mode, preventing repeated requests without leaving the control disabled.
 
 ## Preserved
 
-- The permission-resolution toast remains temporary and is displayed above the overlay.
-- Existing background permission resolution, URI reuse, SAF fallback, folder scanning, playlist synchronization, and localization behavior are retained.
+- Existing dialog inset handling, activity system-bar behaviour, background permission resolution, URI reuse, SAF fallback, and metadata update flow are retained.
