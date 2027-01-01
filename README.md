@@ -7,7 +7,7 @@ It combines background playback, playlist and folder management, audio effects, 
 [![Android](https://img.shields.io/badge/Android-6.0%2B-brightgreen.svg)](https://developer.android.com)
 [![Privacy](https://img.shields.io/badge/Privacy-Policy-blue.svg)](PRIVACY.md)
 
-[![Download Latest Release APK](https://img.shields.io/badge/Download-Latest_Release_APK-brightgreen?style=for-the-badge&logo=android&logoColor=white)](https://github.com/oneadzido/llama-music-player/releases/latest/download/LlamaMusicPlayer-2.3.9.apk)
+[![Download Latest Release APK](https://img.shields.io/badge/Download-Latest_Release_APK-brightgreen?style=for-the-badge&logo=android&logoColor=white)](https://github.com/oneadzido/llama-music-player/releases/latest/download/LlamaMusicPlayer-2.4.0.apk)
 
 [![Build](https://github.com/oneadzido/llama-music-player/actions/workflows/main.yml/badge.svg)](https://github.com/oneadzido/llama-music-player/actions/workflows/main.yml)
 
@@ -40,6 +40,7 @@ Playback runs through a dedicated service, while focused screens give you access
 - **Live search:** Filter playlists as you type across title, artist, album, and genre.
 - **Favorites:** Mark tracks and open your favorites from the player or playlist.
 - **Playback scopes:** Play the full library, favorites, loose tracks, or selections by folder, genre, artist, or album.
+- **Storage Browser:** Browse and search music-containing directories, navigate accessible locations, and select folders or audio documents. Folder mode uses Android's system tree picker for a new folder grant; audio mode reuses existing persisted access where possible and otherwise validates a new containing-folder grant against the exact provisional file. Audio mode adds TYPE A-Z and TYPE Z-A sorting by filename extension; folder mode retains its four existing sort modes.
 - **Folder import:** Add music folders using Android's Storage Access Framework.
 - **Fast scrolling:** Move quickly through long playlist and scope lists.
 
@@ -66,7 +67,8 @@ It targets **Android 17 (API 37)**.
 
 1. Open Llama Music Player and grant music-library access when asked.
 2. Tap **MANAGER** on the main player screen.
-3. Tap **IMPORT FOLDER** and choose a folder that contains music.
+3. Tap **IMPORT FOLDER** and navigate in Storage Browser to a folder that contains music.
+   Confirm the location in Android's system picker so the folder grant can be issued.
    Repeat for any other folders.
 4. Tap **UPDATE** to scan the folders you selected.
 5. Return to the player, or open **PLAYLIST**, to browse and play your tracks.
@@ -79,11 +81,11 @@ It targets **Android 17 (API 37)**.
 - **Manage favorites:** Double-tap the album art, or tap the heart control in the player or playlist.
 - **Browse or search tracks:** Open **PLAYLIST** and tap the search control to filter tracks as you type.
 - **Sort tracks:** Open **PLAYLIST** and tap **SORT**.
-- **Import music folders:** Open **MANAGER** and tap **IMPORT FOLDER**.
+- **Import music folders:** Open **MANAGER**, tap **IMPORT FOLDER**, navigate to the location in Storage Browser, and confirm the folder in Android's system picker.
 - **Choose a playback scope:** Open **MANAGER** and tap **SCOPE**.
 - **Adjust audio effects:** Open **EQUALIZER**.
-- **Edit tags or artwork:** Open **METADATA**.
-- **Change theme or language:** Open **LLAMA** and tap the **Language** or **THEME** button.
+- **Edit tags or artwork:** Open **METADATA**. Use **SELECT** to choose a file in Storage Browser when no song is loaded; **MODIFY** keeps the direct Android permission flow for the loaded song.
+- **Change theme or language:** Open **LLAMA** and tap the **Language** or **THEMES** button.
 - **Keep playback running:** On the main screen, tap the Home button twice within one second to send the app to the background.
 
 ## Permissions
@@ -120,4 +122,4 @@ Third-party license texts are included under `app/src/main/assets/licenses/`.
 Llama Music Player is licensed under the MIT License.
 See the [LICENSE](LICENSE) file for the full license text.
 
-Copyright (C) 2026 Richard Korbla Adzido
+Copyright (C) 2027 Richard Korbla Adzido

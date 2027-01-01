@@ -2,6 +2,44 @@
 
 All notable changes to Llama Music Player are documented in this file. Current technical specifications, installation, and usage are documented in the [README](README.md).
 
+## [2.4.0] - Jan 1, 2027
+
+### Overview
+
+Version 2.4.0 introduces an app-owned Storage Browser for navigating shared storage locations and selecting folders or audio documents. Existing persisted SAF tree grants are browsed directly through provider-issued document IDs; Android's picker is opened only when a new grant is required. Android remains responsible for the actual permission grant.
+
+### Improved
+
+- **Music-location selection:** Uses MediaStore to discover directories containing indexed audio across attached external storage volumes, while keeping the primary shared-storage root available when the index is empty or unavailable. The directory index is shared by folder and audio modes; Android's picker remains available for directories MediaStore does not expose. Folder mode launches the tree picker, while audio mode launches the audio-document picker at the same initial location. `EXTRA_INITIAL_URI` provides a best-effort starting location on supported Android versions and shared-storage paths; the returned SAF URI and grant flags remain authoritative.
+- **Folder management:** Preserves the existing Folder Manager registration and explicit UPDATE/import flow. A folder granted through Metadata Editor is registered only after the exact selected document is resolved; only that known song is synchronised immediately, while the folder's other songs remain for the next explicit UPDATE.
+- **Metadata selection:** SELECT is the empty-state workflow: the user provisionally chooses a song in Storage Browser, then SELECT AUDIO FILE opens Android's native folder-access flow using that exact document URI as the initial-location hint. The song is not reselected in Android's picker. MODIFY remains the direct native permission workflow for a song already loaded in Metadata Editor.
+- **Target validation:** Validates the returned tree grant against the provisional song's containing folder and resolves the exact provider document ID, rather than choosing a same-named sibling by display name. A mismatched grant or unresolved target is rejected; the provisional selection is never silently replaced with another file.
+- **Existing access:** Files beneath a persisted tree grant are resolved directly from provider-issued child documents and returned without another permission prompt. The direct MODIFY route continues to resolve the loaded song through the most-specific persisted tree grant.
+- **Document resolution:** Caches bounded snapshots of immediate provider children for the browser session, avoiding repeated provider queries. A directory refresh, revoked grant, or provider failure invalidates affected cached data; document IDs and final URIs come from the provider.
+- **Playlist sorting:** Captures each song's sort metadata once per operation, including a single file-modification-time lookup for date sorting, and performs sort work on the existing background executor. The sort overlay remains visible until MusicService publishes its authoritative sort commit, the Activity applies that final order, and the rendered rows remain geometrically stable. Row animations are suspended for the sort so no reorder animation continues after dismissal. Generation checks discard stale results while preserving the current-song path.
+- **Storage Browser sorting:** Adds the shared progress overlay to sort-mode changes and holds it until adapter updates are complete and visible row geometry remains stable across consecutive checks, with the 500 ms minimum display duration. Audio mode reapplies the provisional selection by provider document identity after sorting and scrolls to that document's new position when it remains in the filtered results.
+- **Audio file-type sorting:** Adds TYPE A-Z and TYPE Z-A in audio-selection mode only. Files are grouped by their case-insensitive filename extensions, with names sorted A-Z within each type; entries without an extension follow identified types. Folder-selection mode retains its existing four sort modes. Both labels and sort toasts are translated in every supported locale.
+- **Path navigation:** Keeps the complete path horizontally scrollable without truncating its beginning. The viewport moves to the active directory only when the path changes, so unrelated updates no longer reset a user's manual horizontal scroll position.
+- **Activity transitions:** Pairs native SAF picker slide-up entry with the caller Activity's slide-up exit for Folder Manager and Metadata Editor SELECT and MODIFY, including the direct SAF and MediaStore write-approval routes. Android controls the native picker's later dismissal transition; the app does not claim to override it. Storage Browser retains its existing slide-up entry and slide-down exit.
+- **Browser interface:** Aligns the STORAGE BROWSER title, top bar, search bar, GO UP and SORT controls, button feedback, sort-mode heading and toast, theme updates, row highlight, edge scrolling, long-path display, empty states, and folder/song counts with existing Llama activity patterns. Folder Manager folder names use start ellipses so the target folder name remains visible. Adds NEWEST and OLDEST sorting using actual directory modification times where filesystem metadata is available, or provider-reported document timestamps for tree-backed entries.
+- **Selection presentation:** Playback Scope folder filters use start ellipses, matching Folder Manager. Storage Browser audio-document selection uses the same 0.97 scale press-and-return animation as preset and theme selection rows.
+- **Browser lifecycle:** Retains directory navigation and picker results across the existing Activity Result flow, handles orientation changes, and uses the established single-instance launch guards in Folder Manager and Metadata Editor.
+- **Localization:** Adds a dedicated translated location count for every supported locale and a generic Playlist search empty state. Storage Browser location counts no longer reuse folder-count plurals; Eʋegbe Storage Browser terminology and the approved search-results heading are retained with their correct tone marks.
+- **Search and locations:** Eʋegbe uses DǏ for the Playlist SEARCH action and Dǐ in its search hint, preserves DÌDÍ ƑE METSONUWO, and retains TSA for Storage Browser search. Location labels and counts use locations rather than storage locations in every locale; the approved Eʋegbe heading NUDZRAƉOƑEWO remains unchanged and the count uses teƒe.
+- **Localized resource organization:** Separates genuinely shared actions and text from class-owned resources. Class-owned identifiers use the exact owning Java class name in lowercase snake case, and their strings, actions, and plurals are grouped in the matching section across all 18 locales. Translated values remain unchanged.
+
+### Fixed
+
+- **Playlist sorting overlay:** Keeps the overlay visible through the authoritative service sort commit and the Activity's final list update. Adapter updates, scrolling, pending layout, and visible row geometry must settle across consecutive checks before dismissal; row animations are suspended during sorting. Sort generations prevent superseded operations from releasing the overlay or applying stale results.
+- **Metadata SELECT target:** Uses the provisional file selected in the empty-state browser as the sole target. It no longer inherits a previous Metadata Editor path, and targeted library promotion uses the resolved selected path rather than the previously loaded song.
+- **Imported-folder removal:** Removes legacy URI aliases that resolve to the same filesystem folder together, preventing a stale duplicate registration from keeping that folder's songs in the imported library after removal.
+
+### Preserved
+
+- `MusicService` remains the playback authority; no playback or playlist ownership changes are introduced.
+- Absolute filesystem paths remain the canonical song and folder-membership identity. New folder selections are registered from genuine SAF tree grants; legacy MediaStore location identities remain supported for existing saved selections. Metadata Editor does not initiate a full folder scan; Folder Manager UPDATE remains the authoritative scan action.
+- Existing folder reconciliation and metadata write validation remain unchanged. Existing locale translations are preserved except for the approved Storage Browser terminology, new location-count plurals, search terminology, generic search empty-state text, and audio file-type sort labels and toasts.
+
 ## [2.3.9] - Dec 30, 2026
 
 ### Overview
@@ -2870,14 +2908,14 @@ A change to any of the three takes effect on both at once.
   A `HashMap<String, Boolean>` with `stage(path, flag)`, `isEmpty()`, `snapshot()`, and `clear()`.
   The playlist row's `FavoriteListener` stages; `onPause` flushes and clears.
 
-- `PlaylistActivity.setupAdapter()` — Installs a `FavoriteListener` on the adapter that stages heart taps in `PendingFavorites`.
+- `PlaylistActivity'setupAdapter()` — Installs a `FavoriteListener` on the adapter that stages heart taps in `PendingFavorites`.
 
 - `PlaylistActivity.onPause()` — Flushes `PendingFavorites` to `MusicService.commitFavorites` before clearing the map and unregistering the theme receiver.
 
-- `PlaylistActivity.showEmptyView(int)` — Takes a string resource identifier.
+- `PlaylistActivity'showEmptyView(int)` — Takes a string resource identifier.
   `refreshPlaylistFromService` passes `playlist_empty_scope` when the active scope is not `ALL`, `playlist_empty_state` otherwise; `registerLibraryResetReceiver` passes `playlist_empty_state` unconditionally, because a reset is always a library-empty state.
 
-- `PlaylistActivity.setupEdgeFastScroll()` — Now calls `EdgeScrollHelper.attach(mPlaylistRecyclerView)`.
+- `PlaylistActivity'setupEdgeFastScroll()` — Now calls `EdgeScrollHelper.attach(mPlaylistRecyclerView)`.
   The playlist's own inlined fast-scroll implementation is deleted; the helper is the single implementation on both surfaces.
 
 - `PlaylistActivity.applyThemeToUI()` — Rebinds every visible row on a theme change through `notifyItemRangeChanged(0, getItemCount())`, so every visible heart picks up the new tint.
@@ -4722,7 +4760,7 @@ The spinner's rotation is bound to its attach state, so the animation runs exact
   The expected current path is set before the animation starts, so a window that arrives during the animation can be matched immediately: a matching window is stored and adopted when the animation finishes, and the strip settles at rest without a jump.
   A non-matching window is a refusal, and the strip springs back.
   A window that arrives while the user is dragging is adopted directly; the drag is abandoned.
-- `PlaylistActivity.setupEdgeFastScroll()` — installs the fast-scroll interceptor on the playlist `RecyclerView` through an `OnItemTouchListener`.
+- `PlaylistActivity'setupEdgeFastScroll()` — installs the fast-scroll interceptor on the playlist `RecyclerView` through an `OnItemTouchListener`.
   The interceptor records the anchor at `ACTION_DOWN`, engages on the first `ACTION_MOVE` that exceeds the touch slop inside an edge zone and on a list long enough for the proportional mapping, then cancels the RecyclerView's own scroll and drives the rest of the gesture through `scrollBy`.
   A tap is never consumed: the interceptor returns false from `onInterceptTouchEvent` until the slop is crossed.
 - `PlaylistActivity.cycleSortMode()` — shows `OverlayManager.REASON_PLAYLIST_SORT` before dispatching the sort to a background thread, and schedules the hide from the sort's main-thread completion callback.

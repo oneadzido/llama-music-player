@@ -174,7 +174,8 @@ Every class is a part of the body, and every part has a job it does and no other
 - **The hands** - `MetadataEditor` lets the user modify ID3 tags.
   `MetadataReader` pulls tags out of a file.
   `MetadataWriter` puts tags back without corrupting the file.
-  `StorageAccessHelper` holds the permissions that let the hands reach the files.
+  `StorageAccessHelper` holds persisted storage permissions and path-to-tree mappings.
+  `StorageBrowser` guides the user through locating folders and audio documents, while `StorageBrowserHelper` and `TreeGrantReader` resolve provider documents and validate the access Android actually grants.
 - **The voice** - `ToastManager` speaks to the user inside the app.
   `NotificationController` speaks from the notification and the lock screen.
 - **The skin** - `ThemeManager` is the current theme.

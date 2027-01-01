@@ -86,6 +86,13 @@ Volume-boundary input is handled by `MusicPlayer` and sends commands through `Mu
 9. Folder updates do not acquire a blocking `OverlayManager` dim layer. `NavigationController` manages navigation-button state, while `ToastManager` owns persistent scan progress and `BroadcastTranslator` delivers updates to the visible Activity even if Folder Manager is destroyed. Scan completion or failure ends the progress operation.
 10. Folder-scan reconciliation compares normalized file-path identities across the imported and loose tables. Imported-folder ownership takes precedence, and a normalized path is persisted and exposed at most once across those sources.
 11. Rebuilding the in-memory library uses the same normalized path identity, so equivalent path spellings cannot create duplicate imported or loose entries in the full-library projection.
+12. `StorageBrowser` separates folder selection from audio-document selection; audio-only type sort modes must never be available in folder mode.
+13. A Storage Browser starting URI is only a navigation hint. Android-returned SAF grants and provider-issued document IDs are authoritative; a provisional audio selection is returned only after the exact target is resolved under the returned or previously persisted grant.
+14. Reusing a persisted tree grant must resolve the selected provider document, not substitute a same-named file. An unresolved or mismatched target must fail rather than silently select another document.
+15. Playback Scope folder filter labels use start ellipses, matching Folder Manager, so the end of a long folder name remains visible.
+16. Storage Browser type sorting groups audio documents by case-insensitive filename extension, keeps names A-Z within a type, and places entries without an identifiable extension after identified types. Directories remain before documents.
+17. Storage Browser sort changes use the established `ToastManager` sort toast and retain the overlay for at least 500 ms and until the rendered list settles.
+18. In Storage Browser audio mode, sorting preserves the provisional audio selection by provider document identity and restores its highlight and scroll position when that document remains in the filtered results. A filtered-out or missing selection is never replaced with another entry.
 
 ## 6. Metadata
 
@@ -119,8 +126,9 @@ Volume-boundary input is handled by `MusicPlayer` and sends commands through `Mu
 18. Search uses the themed in-app input field and Android soft keyboard. Filtering is performed against the service-owned current playlist; `SearchHelper` does not become an owner of playlist data or sorting.
 19. Search activation continues to use the existing single-instance guard so repeated taps cannot create overlapping search sessions.
 20. The themed in-app search field is the only search interface. The Android IME may provide the keyboard, but fullscreen extract UI must be disabled so it never replaces the themed field.
-21. The clear control clears a non-empty query without closing search; when the query is already empty, activating the same control closes search and restores the normal toolbar.
-22. When the displayed song is retained for the Grace Period but is outside the active scope, its `PlaybackWindow` contains no previous or next paths. The carousel may retain already-rendered outgoing neighbour images locally, but those images are presentation-only and must never become swipe or transport destinations. When the committed replacement is not a neighbour in the outgoing window, the carousel reveals the actual replacement directly; it must not transition through a provisional first or last scoped song.
+21. Playlist search uses its approved localized SEARCH terminology; Storage Browser may use a distinct localized search action where its terminology differs. Search-results headings remain distinct from no-match messages.
+22. The clear control clears a non-empty query without closing search; when the query is already empty, activating the same control closes search and restores the normal toolbar.
+23. When the displayed song is retained for the Grace Period but is outside the active scope, its `PlaybackWindow` contains no previous or next paths. The carousel may retain already-rendered outgoing neighbour images locally, but those images are presentation-only and must never become swipe or transport destinations. When the committed replacement is not a neighbour in the outgoing window, the carousel reveals the actual replacement directly; it must not transition through a provisional first or last scoped song.
 
 ## 8. Async work and lifecycle
 

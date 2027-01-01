@@ -1,6 +1,6 @@
 # Privacy Policy for Llama Music Player
 
-**Last Updated:** December 27, 2026
+**Last Updated:** January 1, 2027
 
 ## Overview
 
@@ -29,7 +29,7 @@ The app stores the following information locally:
 - **Equalizer preferences** - stored in SharedPreferences
 - **Playback state** (current track, position, repeat and shuffle settings) - stored in SharedPreferences
 - **Playback scope** - the selected mode and filter values are stored in SharedPreferences
-- **Selected music folders** - stored in SharedPreferences
+- **Selected music folders** - their app-level registrations are stored in SharedPreferences; Android-managed SAF grants provide the corresponding document access
 - **Theme and language preferences** - stored in SharedPreferences
 
 The seventeen languages the app ships are resource folders bundled in the APK.
@@ -54,6 +54,8 @@ Android presents runtime permission requests when the related feature needs acce
 - **Battery optimization** - when the user chooses uninterrupted playback support, the app opens Android's system settings for the battery-optimization exemption.
   The choice is managed by Android.
 
+Storage Access Framework grants are requested through Android's system document picker when a feature needs access to a selected folder or document. The app-owned Storage Browser provides navigation and selection only; it does not bypass Android's grant flow. Persisted grants are retained on-device so the app can reuse access the user previously approved.
+
 Each permission is used for the feature described above.
 The app does not use these grants to collect or transmit personal information.
 
@@ -75,7 +77,7 @@ greenrobot EventBus dispatches events in memory, inside the app's own process; i
 The app has no account system, analytics endpoint, or advertising network.
 Its database and preferences are stored in application storage.
 Android's optional system backup may copy app data according to the device's backup settings; the app does not control that service.
-Your selected folders, music files, and playback preferences remain managed through Android and the device's storage permissions.
+Your selected folders, music files, and playback preferences remain on the device and are accessed through Android's storage permissions. The app-owned Storage Browser does not bypass those permissions: Android issues any new SAF grant, and Llama stores only the grant Android returns.
 
 The app's internal event mechanisms are used for local component communication, not remote reporting. The application does not operate an event-collection endpoint or transmit these internal events to the developer.
 
