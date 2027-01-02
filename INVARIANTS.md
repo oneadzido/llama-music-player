@@ -46,10 +46,12 @@ Rules:
 7. Missing or unreadable files are removed from the visible and service-owned queue projections when detected.
 8. Selecting a playlist row sends its exact path to `MusicService`; the service owns preparation and playback.
 9. An incoming song is an optional playback request. Library loading and normal playlist publication proceed independently.
-10. `PlaylistActivity` commits staged favorite changes through `MusicService` before requesting a sort, so sorting cannot restore stale favorite flags. Presence in the Current Playlist as a Grace Period Song does not imply active-scope membership or determine the song's favorite status. If removing the currently playing song leaves the scope empty, that song may finish before playback enters the empty-scope state.
-11. Playback snapshot revision and playlist revision are separate. A playback transition that preserves Current Playlist membership and order updates the selected row without rebuilding the list; a membership or order change advances the playlist revision.
-12. During library synchronization, `PlaylistActivity` defers queue-revision refreshes until the completed service playlist is published. Discovery progress is never rendered as incremental playlist membership.
-13. Playlist refresh producers and consumers use the shared `BroadcastTranslator.ACTION_REFRESH_PLAYLIST` value; `PlaylistManager.ACTION_PLAYLIST_REFRESH` remains an alias rather than a separate action string.
+10. `PlaylistActivity` commits staged favorite changes through `MusicService` before requesting a sort, so sorting cannot restore stale favorite flags. Presence in the Current Playlist as a Grace Period Song does not imply active-scope membership or determine the song's favorite status.
+11. When a scope change excludes a loaded current song, `MusicService` retains that song as a Grace Period entry while its player is `PLAYING`, `PAUSED`, or `READY`. This also applies when the new scope is empty. Retention does not add the song to Full Playlist or the new Scoped Playlist, and does not make it a manual Next or Previous destination.
+12. Scope reconciliation must not replace an excluded loaded current player solely because its song is outside the new scope. The existing player generation and current-song identity remain authoritative until normal completion or a user-requested transition resolves against the new scope. A paused or ready current song that remains in scope keeps the existing finished-song completion behavior; a mid-song pause must not auto-advance because of a scope change.
+13. Playback snapshot revision and playlist revision are separate. A playback transition that preserves Current Playlist membership and order updates the selected row without rebuilding the list; a membership or order change advances the playlist revision.
+14. During library synchronization, `PlaylistActivity` defers queue-revision refreshes until the completed service playlist is published. Discovery progress is never rendered as incremental playlist membership.
+15. Playlist refresh producers and consumers use `BroadcastTranslator.ACTION_REFRESH_PLAYLIST` as the sole action constant.
 
 ## 4. Playback state
 
@@ -93,6 +95,9 @@ Volume-boundary input is handled by `MusicPlayer` and sends commands through `Mu
 16. Storage Browser type sorting groups audio documents by case-insensitive filename extension, keeps names A-Z within a type, and places entries without an identifiable extension after identified types. Directories remain before documents.
 17. Storage Browser sort changes use the established `ToastManager` sort toast and retain the overlay for at least 500 ms and until the rendered list settles.
 18. In Storage Browser audio mode, sorting preserves the provisional audio selection by provider document identity and restores its highlight and scroll position when that document remains in the filtered results. A filtered-out or missing selection is never replaced with another entry.
+19. Folder mode returns the tree URI and permission flags actually issued by Android; a browser starting-location hint is never treated as a grant. Newly granted folders are registered only after the caller receives the successful result.
+20. Audio-mode row selection is provisional until the exact provider document is resolved under a persisted tree grant or a newly returned containing-folder grant. The returned tree must cover the selected file, and the resolved provider document must match that selection; a failed or mismatched resolution is rejected, never replaced by a same-named file.
+21. `MetadataEditor` uses Storage Browser only for SELECT. MODIFY retains its direct native SAF permission workflow and its write-permission requirements. A verified folder grant obtained for SELECT registers the folder and promotes only the known selected song; it does not trigger a full folder scan.
 
 ## 6. Metadata
 
@@ -103,6 +108,8 @@ Volume-boundary input is handled by `MusicPlayer` and sends commands through `Mu
 5. Asynchronous metadata results are associated with their editor session and target path.
 6. Metadata writes update the matching imported or Loose Tracks record without creating duplicate ownership.
 7. Metadata and artwork file operations do not synchronously block the main thread.
+8. The empty-state SELECT workflow uses Storage Browser to choose an exact provisional audio document; the editor may commit that target only after the required access is resolved and the returned URI and path identify the same file.
+9. MODIFY for the currently loaded song remains a separate native SAF permission workflow and must obtain the write access required by metadata editing. It does not route through Storage Browser.
 
 ## 7. UI and artwork
 
@@ -129,6 +136,7 @@ Volume-boundary input is handled by `MusicPlayer` and sends commands through `Mu
 21. Playlist search uses its approved localized SEARCH terminology; Storage Browser may use a distinct localized search action where its terminology differs. Search-results headings remain distinct from no-match messages.
 22. The clear control clears a non-empty query without closing search; when the query is already empty, activating the same control closes search and restores the normal toolbar.
 23. When the displayed song is retained for the Grace Period but is outside the active scope, its `PlaybackWindow` contains no previous or next paths. The carousel may retain already-rendered outgoing neighbour images locally, but those images are presentation-only and must never become swipe or transport destinations. When the committed replacement is not a neighbour in the outgoing window, the carousel reveals the actual replacement directly; it must not transition through a provisional first or last scoped song.
+24. `PlaylistActivity` focuses the current row by its song path, including when that path is present only as a Grace Period entry. A transient null display-song update must not clear its highlight or remove its row while the path remains in the service-owned Current Playlist; membership changes only when the service publishes the queue revision that removes it. Opening or resuming Playlist focuses the retained current path when normal focus conditions permit. System Back closes active search first; otherwise it returns to Music Player.
 
 ## 8. Async work and lifecycle
 
@@ -149,6 +157,9 @@ Volume-boundary input is handled by `MusicPlayer` and sends commands through `Mu
 4. Localized message strings follow the project punctuation convention and do not add a terminal full stop.
 5. Locale resources use consistent string identifiers and matching placeholders.
 6. Modified source and resource files follow the project's file-header and version conventions.
+7. Permission, access, and selection wording retain their distinct meanings: permission describes authorization, access describes the ability to use a resource, grant access describes the authorization action, and select/reselect describes choosing an item. Preserve these semantic distinctions in every locale, but do not require a one-to-one vocabulary mapping where a locale naturally uses the same term for permission and access. A request to restore permission must not be translated as selecting the same file again unless the user genuinely must choose it again.
+8. Write permission remains distinct from general file access because metadata editing requires write capability. User-facing messages must identify that requirement when it is the reason for the prompt.
+9. Resource identifiers retain their established semantic role. Do not rename identifiers merely to make them match a revised message phrase; change an identifier only when its own meaning or ownership is genuinely inaccurate. Locale translations must follow the actual UI/code context rather than mechanically mirror English wording.
 
 ## 10. Internal communication
 

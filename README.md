@@ -26,7 +26,6 @@ Playback runs through a dedicated service, while focused screens give you access
   You can control playback from the notification and the lock screen.
 - **Multiple playback controls:** Control playback from the player, the notification, headset buttons, and supported media actions.
 - **Album-art gestures:** Swipe left or right across the artwork to change tracks, swipe up or down in the centre to play or pause, and swipe up or down along the edge to raise or lower the volume.
-- **Synchronized track presentation:** During a track change, the current artwork and song information remain together until the next track's artwork is ready; a final no-art result uses the themed placeholder with that track's information.
 - **Pitch and speed:** Adjust pitch from −6.0 to +6.0 semitones and playback speed from 0.50× to 1.50×.
 - **10-band equalizer:** Shape audio with 60 presets, including a customizable preset, plus bass boost and surround controls.
 - **Audio-focus handling:** Playback responds to calls and other audio interruptions by pausing, resuming, or ducking as appropriate.
@@ -39,7 +38,7 @@ Playback runs through a dedicated service, while focused screens give you access
 - **Playlist sorting:** Organize tracks using ten sort modes for title, artist, album, genre, and date.
 - **Live search:** Filter playlists as you type across title, artist, album, and genre.
 - **Favorites:** Mark tracks and open your favorites from the player or playlist.
-- **Playback scopes:** Play the full library, favorites, loose tracks, or selections by folder, genre, artist, or album.
+- **Playback scopes:** Focus listening on the full library, favorites, loose tracks, or music selected by folder, genre, artist, or album.
 - **Storage Browser:** Browse and search music-containing directories, navigate accessible locations, and select folders or audio documents. Folder mode uses Android's system tree picker for a new folder grant; audio mode reuses existing persisted access where possible and otherwise validates a new containing-folder grant against the exact provisional file. Audio mode adds TYPE A-Z and TYPE Z-A sorting by filename extension; folder mode retains its four existing sort modes.
 - **Folder import:** Add music folders using Android's Storage Access Framework.
 - **Fast scrolling:** Move quickly through long playlist and scope lists.
