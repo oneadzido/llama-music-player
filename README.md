@@ -39,7 +39,7 @@ Playback runs through a dedicated service, while focused screens give you access
 - **Live search:** Filter playlists as you type across title, artist, album, and genre.
 - **Favorites:** Mark tracks and open your favorites from the player or playlist.
 - **Playback scopes:** Focus listening on the full library, favorites, loose tracks, or music selected by folder, genre, artist, or album.
-- **Storage Browser:** Browse and search music-containing directories, navigate accessible locations, and select folders or audio documents. Folder mode uses Android's system tree picker for a new folder grant; audio mode reuses existing persisted access where possible and otherwise validates a new containing-folder grant against the exact provisional file. Audio mode adds TYPE A-Z and TYPE Z-A sorting by filename extension; folder mode retains its four existing sort modes.
+- **Storage Browser:** Browse accessible storage locations, search for folders and audio files, and select music or folders to use in the app.
 - **Folder import:** Add music folders using Android's Storage Access Framework.
 - **Fast scrolling:** Move quickly through long playlist and scope lists.
 
